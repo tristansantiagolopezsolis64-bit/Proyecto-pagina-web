@@ -1,0 +1,1462 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proyecto integrador</title>
+<meta name="description" content="Proyecto integrador del equipo 2: contenidos de las materias del curso en una sola página.">
+<meta name="theme-color" content="#7cdaf9">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%237cdaf9'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' font-family='Times New Roman,serif' font-weight='bold' fill='%2312222b'%3EP%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    --primary: #7cdaf9;
+    --primary-deep: #17789b;
+    --primary-soft: #e8f8fe;
+    --bg: #f3f6f8;
+    --surface: #ffffff;
+    --line: #d8e2e8;
+    --ink: #12222b;
+    --ink-soft: #465a64;
+    --shadow-sm: 0 1px 2px rgba(18,34,43,.08), 0 3px 6px rgba(18,34,43,.08);
+    --shadow-md: 0 2px 4px rgba(18,34,43,.06), 0 8px 16px rgba(18,34,43,.10), 0 20px 40px rgba(18,34,43,.10);
+    --shadow-lg: 0 4px 8px rgba(18,34,43,.08), 0 16px 32px rgba(18,34,43,.14), 0 36px 70px rgba(23,120,155,.22);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    font-family: "Times New Roman", Times, "Liberation Serif", serif;
+    background:
+      radial-gradient(circle at 15% 0%, rgba(124,218,249,.18), transparent 40%),
+      radial-gradient(circle at 100% 100%, rgba(124,218,249,.15), transparent 35%),
+      var(--bg);
+    background-attachment: fixed;
+    color: var(--ink);
+    min-height: 100vh;
+    line-height: 1.65;
+    font-size: 1.1rem;
+  }
+
+  /* Encabezado */
+  header {
+    position: relative;
+    background: var(--primary);
+    padding: clamp(1.1rem, 3vw, 1.6rem) 1.2rem clamp(1.2rem, 3.5vw, 1.7rem);
+    text-align: center;
+    border-bottom: 3px solid #5ccdf2;
+    box-shadow: 0 4px 8px rgba(23,120,155,.2), 0 14px 30px rgba(23,120,155,.25);
+  }
+  header::before {
+    content: "";
+    position: absolute; inset: 6px;
+    border: 1px solid rgba(18,34,43,.28);
+    border-radius: 4px;
+    pointer-events: none;
+  }
+  header h1 {
+    font-size: clamp(1.7rem, 5.5vw, 2.5rem);
+    font-weight: 700;
+    letter-spacing: .01em;
+    line-height: 1.1;
+    text-shadow: 0 2px 0 rgba(255,255,255,.45), 0 6px 14px rgba(23,120,155,.25);
+  }
+  header p {
+    font-size: clamp(.9rem, 2.4vw, 1.05rem);
+    font-style: italic;
+    color: #25495a;
+    letter-spacing: .03em;
+  }
+
+  main { max-width: 940px; margin: 1.5rem auto 0; padding: 0 1.25rem 4rem; position: relative; }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 30px;
+    padding: clamp(1.6rem, 5vw, 3rem);
+    box-shadow: var(--shadow-lg), inset 0 1px 0 #fff;
+  }
+  .panel h2 {
+    font-size: clamp(1.7rem, 5vw, 2.2rem); font-weight: 700; text-align: center; }
+  .panel .lead { color: var(--ink-soft); text-align: center; font-style: italic; margin: .3rem 0 2rem; }
+
+  #menu { background: none; border: none; box-shadow: none; padding: 0; }
+
+
+  /* Encabezado: texto a la izquierda, botones a la derecha */
+  header { display: flex; align-items: center; justify-content: space-between; gap: .8rem; text-align: left; }
+  .head-text { min-width: 0; }
+  header h1 { font-size: clamp(1.4rem, 5vw, 2.3rem); }
+  .head-actions { position: relative; display: flex; align-items: center; gap: .5rem; flex: none; }
+  .hbtn {
+    font: inherit; color: var(--ink); cursor: pointer;
+    background: none; border: none; box-shadow: none;
+    height: 36px; padding: 0 .3rem;
+    transition: opacity .2s ease;
+  }
+  .hbtn:hover { opacity: .65; }
+  .hbtn:focus-visible, .dropdown button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .hbtn.dots { width: 32px; display: grid; place-content: center; gap: 5px; }
+  .hbtn.dots i { width: 20px; height: 2px; border-radius: 1px; background: #000; }
+  .hbtn.more { color: #000; font-weight: 700; font-size: 1rem; word-spacing: -.1em; }
+  .dropdown {
+    position: absolute; top: 44px; right: 0; z-index: 5; min-width: 170px;
+    background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: .3rem;
+    box-shadow: var(--shadow-md);
+  }
+  .dropdown button { font: inherit; width: 100%; text-align: left; background: none; border: none; padding: .55rem .7rem; border-radius: 6px; cursor: pointer; color: var(--ink); }
+  .dropdown button:hover { background: var(--primary-soft); }
+  .info {
+    max-width: 640px; margin: 0 auto 1.2rem; padding: 1.1rem 1.4rem;
+    background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--primary);
+    border-radius: 12px; box-shadow: var(--shadow-md); color: var(--ink); line-height: 1.55;
+  }
+  .info h4 { margin: 1rem 0 .3rem; font-size: 1.2rem; color: var(--primary-deep); }
+  .info h4:first-child { margin-top: 0; }
+  .info p { margin: .4rem 0; }
+  .info ul { margin: .3rem 0 0; padding-left: 1.2rem; }
+  .info li { margin: .35rem 0; }
+  .info[hidden], .dropdown[hidden] { display: none; }
+
+  /* Materias */
+  .subjects { display: flex; flex-direction: column; align-items: center; gap: .8rem; }
+  .subject {
+    flex: none; width: 100%; max-width: 520px;
+    position: relative;
+    font: inherit;
+    color: var(--ink);
+    background: linear-gradient(180deg, #fff, #f6fbfd);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: .8rem 1.6rem .45rem;
+    cursor: pointer;
+    text-align: left;
+    min-height: 0;
+    display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: .2rem;
+    box-shadow: var(--shadow-md), inset 0 1px 0 #fff;
+    transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+  }
+  .subject .name { font-size: 1.25rem; line-height: 1.15; font-weight: 700; }
+  .subject .desc { font-size: .85rem; line-height: 1.3; font-style: italic; color: var(--ink-soft); }
+  .subject .stroke {
+    width: 26px; height: 3px; border-radius: 3px;
+    background: linear-gradient(90deg, var(--primary), #bdeefc);
+    box-shadow: 0 1px 3px rgba(23,120,155,.35);
+    transition: width .3s ease;
+  }
+  .subject:hover, .subject:focus-visible {
+    transform: translateY(-6px);
+    border-color: var(--primary);
+    box-shadow: 0 6px 12px rgba(18,34,43,.1), 0 22px 40px rgba(23,120,155,.28), 0 0 0 4px rgba(124,218,249,.35);
+  }
+  .subject:hover .stroke, .subject:focus-visible .stroke { width: 56px; }
+  .subject:active { transform: translateY(-3px); }
+  .subject:focus-visible { outline: 3px solid var(--primary-deep); outline-offset: 4px; }
+  .subject::before, .subject::after {
+    content: ""; position: absolute; width: 14px; height: 14px;
+    border: 0 solid rgba(23,120,155,.45); pointer-events: none;
+  }
+  .subject::before { top: 9px; left: 9px; border-top-width: 1.5px; border-left-width: 1.5px; border-top-left-radius: 4px; }
+  .subject::after { bottom: 9px; right: 9px; border-bottom-width: 1.5px; border-right-width: 1.5px; border-bottom-right-radius: 4px; }
+  .panel > h2::after {
+    content: ""; display: block; width: 70px; height: 3px; margin: .5rem auto 0;
+    border-radius: 3px; background: linear-gradient(90deg, transparent, var(--primary), transparent);
+  }
+
+
+  /* Documento de materia (sin cuadro de fondo) */
+  #doc { max-width: 680px; margin: 0 auto; }
+  #doc[hidden] { display: none; }
+  .doc-bar {
+    position: sticky; top: 0; z-index: 3;
+    display: flex; justify-content: space-between; gap: 1rem;
+    background: var(--bg); padding: .5rem 0; border-bottom: 1px solid var(--line);
+  }
+  .linkbtn { font: inherit; font-weight: 700; color: #000; background: none; border: none; cursor: pointer; padding: .2rem 0; transition: opacity .2s ease; }
+  .linkbtn:hover { opacity: .65; }
+  .linkbtn:focus-visible { outline: 3px solid var(--primary-deep); outline-offset: 3px; }
+  #doc h2 { font-size: clamp(2.1rem, 7vw, 3rem); line-height: 1.1; margin-top: 1.5rem; text-shadow: 0 2px 6px rgba(23,120,155,.22); }
+  #doc h2::after { content: ""; display: block; width: 90px; height: 3px; margin-top: .6rem; border-radius: 3px; background: linear-gradient(90deg, var(--primary), transparent); }
+  .intro { font-style: italic; color: var(--ink-soft); margin: 1rem 0 2.2rem; line-height: 1.6; }
+  .topic-sec { margin-bottom: 2.6rem; }
+  .topic-sec h3 {
+    font-size: clamp(1.4rem, 4.5vw, 1.8rem); line-height: 1.2; color: var(--primary-deep);
+    padding-bottom: .3rem; margin-bottom: .6rem; border-bottom: 2px solid var(--primary);
+  }
+  .topic-sec p { margin: .85rem 0; line-height: 1.7; }
+  .formulas { display: grid; gap: .55rem; margin-top: 1.1rem; }
+  .formulas div {
+    background: var(--primary-soft); border-left: 4px solid var(--primary);
+    border-radius: 8px; padding: .55rem .9rem; box-shadow: var(--shadow-sm); line-height: 1.5;
+  }
+  .doc-end { padding: .5rem 0 3rem; text-align: center; }
+
+
+  /* Sexualidad: franjas horizontales de la bandera LGBT */
+  .subject[data-name="Sexualidad"] {
+    background: linear-gradient(180deg, #e40303 0 16.66%, #ff8c00 16.66% 33.33%, #ffed00 33.33% 50%, #008026 50% 66.66%, #004dff 66.66% 83.33%, #750787 83.33% 100%);
+    border-color: rgba(255,255,255,.7);
+  }
+  .subject[data-name="Sexualidad"] .name,
+  .subject[data-name="Sexualidad"] .desc {
+    background: rgba(255,255,255,.9); padding: .05rem .6rem; border-radius: 6px;
+  }
+  .subject[data-name="Sexualidad"]::before,
+  .subject[data-name="Sexualidad"]::after { border-color: #fff; }
+
+  /* Tablas, código, acordeones, listas y enlaces */
+  .tbl { overflow-x: auto; margin: 1rem 0; border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow-sm); background: #fff; }
+  .tbl table { border-collapse: collapse; width: 100%; min-width: 480px; font-size: .98rem; }
+  .tbl th { background: var(--primary); text-align: left; padding: .55rem .7rem; }
+  .tbl td { padding: .5rem .7rem; border-top: 1px solid var(--line); vertical-align: top; line-height: 1.45; }
+  .tbl tr:nth-child(even) td { background: var(--primary-soft); }
+  .tbl td:first-child { font-weight: 700; }
+  pre { background: #12222b; color: #e8f8fe; border-radius: 10px; padding: .9rem 1rem; overflow-x: auto; font-size: .88rem; line-height: 1.5; margin: 1rem 0; box-shadow: var(--shadow-sm); }
+  pre code { font-family: "Courier New", monospace; }
+  .acc { border: 1px solid var(--line); border-left: 4px solid var(--primary); border-radius: 10px; background: #fff; margin: .6rem 0; box-shadow: var(--shadow-sm); }
+  .acc summary { cursor: pointer; padding: .7rem .9rem; font-weight: 700; list-style: none; display: flex; justify-content: space-between; gap: 1rem; }
+  .acc summary::-webkit-details-marker { display: none; }
+  .acc summary::after { content: "+"; }
+  .acc[open] summary::after { content: "\2212"; }
+  .acc div { padding: 0 .9rem .8rem; line-height: 1.6; }
+  .chk-box { background: var(--primary-soft); border-left: 4px solid var(--primary); border-radius: 10px; padding: .8rem 1rem; margin-top: 1rem; box-shadow: var(--shadow-sm); }
+  .chk-box label { display: flex; gap: .6rem; align-items: flex-start; padding: .3rem 0; cursor: pointer; }
+  .chk-box input { margin-top: .35rem; accent-color: var(--primary-deep); }
+  .chk-res { font-weight: 700; margin: .6rem 0 0; }
+  .open-links { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1rem; }
+  .open-links button { font: inherit; font-weight: 700; color: #000; background: var(--primary-soft); border: 1px solid var(--primary); border-radius: 8px; padding: .45rem .9rem; cursor: pointer; box-shadow: var(--shadow-sm); }
+  .open-links button:hover { background: var(--primary); }
+
+  /* Pantalla de inicio */
+  #splash {
+    position: fixed; inset: 0; z-index: 20; background: #fff;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 1.5rem; gap: .8rem;
+  }
+  #splash[hidden], #app[hidden] { display: none; }
+  #splash { transition: opacity .6s ease, transform .6s ease; }
+  #splash.out { opacity: 0; transform: scale(1.04); pointer-events: none; }
+  #splash > * { animation: pop .6s ease both; }
+  #splash h1 { font-size: clamp(2.6rem, 11vw, 5rem); font-weight: 700; line-height: 1.1; }
+  .team { font-size: 1.15rem; letter-spacing: .3em; color: var(--ink-soft); }
+  .enter {
+    font: inherit; font-size: 1.6rem; font-weight: 700; color: #000; cursor: pointer;
+    margin-top: 1.6rem; padding: 1rem 3.4rem; border: none; border-radius: 999px;
+    background: linear-gradient(180deg, #92e1fb, var(--primary));
+    box-shadow: 0 2px 4px rgba(18,34,43,.15), 0 12px 26px rgba(23,120,155,.38), inset 0 1px 0 rgba(255,255,255,.6);
+    transition: transform .2s ease, box-shadow .2s ease;
+  }
+  .enter:hover { transform: translateY(-3px); box-shadow: 0 4px 8px rgba(18,34,43,.15), 0 18px 34px rgba(23,120,155,.45), inset 0 1px 0 rgba(255,255,255,.6); }
+  .members-btn {
+    font: inherit; font-size: 1.15rem; color: #000; background: none; border: none; cursor: pointer;
+    margin-top: .6rem; padding: .3rem .5rem;
+    text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px;
+    transition: opacity .2s ease;
+  }
+  .members-btn:hover { opacity: .65; }
+  .members-btn:focus-visible { outline: 3px solid var(--primary-deep); outline-offset: 4px; border-radius: 4px; }
+  .member-wrap {
+    display: grid; grid-template-rows: 0fr; opacity: 0; visibility: hidden;
+    transition: grid-template-rows .45s ease, opacity .45s ease, visibility .45s;
+  }
+  .member-wrap.open { grid-template-rows: 1fr; opacity: 1; visibility: visible; }
+  .member-list { overflow: hidden; min-height: 0; list-style: none; padding: 0; margin: 0; color: #000; font-size: 1.1rem; line-height: 1.9; }
+  .enter:focus-visible { outline: 3px solid var(--primary-deep); outline-offset: 4px; }
+
+  /* Pantalla de fuentes */
+  .src { position: fixed; inset: 0; z-index: 30; background: #fff; overflow-y: auto; opacity: 0; transition: opacity .5s ease; -webkit-overflow-scrolling: touch; }
+  .src.show { opacity: 1; }
+  .src[hidden] { display: none; }
+  .src-bar { position: sticky; top: 0; z-index: 2; display: flex; justify-content: flex-end; padding: .8rem 1rem; background: rgba(255,255,255,.96); border-bottom: 1px solid var(--line); }
+  .src-bar button { font: inherit; font-size: 1.05rem; font-weight: 700; color: #000; background: none; border: none; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; transition: opacity .2s ease; }
+  .src-bar button:hover { opacity: .65; }
+  .src-bar button:focus-visible { outline: 3px solid var(--primary-deep); outline-offset: 3px; border-radius: 4px; }
+  .src-inner { max-width: 760px; margin: 0 auto; padding: 1.5rem 1.4rem 4rem; }
+  .src h1 { font-size: clamp(2.3rem, 8vw, 3.4rem); line-height: 1.1; }
+  .src h1::after { content: ""; display: block; width: 90px; height: 3px; margin-top: .6rem; border-radius: 3px; background: linear-gradient(90deg, var(--primary), transparent); }
+  .src-intro { margin: 1rem 0 0; color: var(--ink-soft); font-style: italic; }
+  .src h2 { font-size: 1.4rem; color: var(--primary-deep); border-bottom: 2px solid var(--primary); padding-bottom: .25rem; margin: 2rem 0 .5rem; }
+  .src ul { margin: 0; padding-left: 1.2rem; }
+  .src li { margin: .55rem 0; line-height: 1.5; }
+
+  footer { text-align: center; margin-top: 2rem; font-style: italic; font-size: .95rem; color: var(--ink-soft); }
+    .hidden { display: none; }
+
+  .anim { animation: fadeUp .5s ease both; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  .dropdown, .info { animation: fadeUp .25s ease both; }
+  @keyframes pop { from { opacity: 0; transform: scale(.97) translateY(12px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+
+<section id="splash">
+  <p class="team">equipo 2</p>
+  <h1>Proyecto integrador</h1>
+  <button class="enter" id="enter" type="button">Entrar</button>
+  <button class="members-btn" id="members" type="button" aria-expanded="false" aria-controls="memberList">integrantes del equipo</button>
+  <div class="member-wrap" id="memberList">
+    <ul class="member-list">
+      <li>Barbara Nelly Hernández Pacheco</li>
+      <li>Mara Vanessa Torres Flores</li>
+      <li>Fernando Josué Encizo Rojo</li>
+      <li>Tristán Santiago López Solis</li>
+      <li>Christian Giovanni Ramírez Martínez</li>
+    </ul>
+  </div>
+  <button class="members-btn" id="sourcesBtn" type="button">fuentes</button>
+</section>
+
+<section id="sources" class="src" hidden aria-label="Fuentes">
+  <div class="src-bar"><button id="srcBack" type="button">regresar al inicio</button></div>
+  <div class="src-inner">
+    <h1>Fuentes</h1>
+    <p class="src-intro">Obras y sitios de referencia sobre los temas de cada materia.</p>
+      <h2>Habilidad numérica</h2>
+      <ul>
+        <li>Baldor, A. <em>Aritmética</em>. Publicaciones Cultural.</li>
+        <li>Baldor, A. <em>Álgebra</em>. Publicaciones Cultural.</li>
+        <li>Euclides. <em>Elementos</em> (libro IX: infinitud de los números primos).</li>
+        <li>Stewart, J. <em>Precálculo: matemáticas para el cálculo</em>. Cengage Learning.</li>
+        <li>Khan Academy. Matemáticas: aritmética, números primos, MCM y MCD, exponentes. es.khanacademy.org</li>
+        <li>Secretaría de Educación Pública (SEP). Programas de estudio de matemáticas. sep.gob.mx</li>
+      </ul>
+      <h2>Habilidad lectoescritura</h2>
+      <ul>
+        <li>Cassany, D. (1995). <em>La cocina de la escritura</em>. Anagrama.</li>
+        <li>Cassany, D. (1987). <em>Describir el escribir</em>. Paidós.</li>
+        <li>van Dijk, T. A. (1978). <em>La ciencia del texto</em>. Paidós.</li>
+        <li>Real Academia Española y Asociación de Academias de la Lengua Española (2010). <em>Ortografía de la lengua española</em>.</li>
+        <li>Real Academia Española (2014). <em>Diccionario de la lengua española</em>, 23.ª ed. dle.rae.es</li>
+        <li>American Psychological Association (2019). <em>Manual de publicaciones de la American Psychological Association</em>, 7.ª ed.</li>
+        <li>Blakeslee, S. (2004). The CRAAP test. <em>LOEX Quarterly</em>, 31(3).</li>
+        <li>Ayuda de Búsqueda de Google. Cómo refinar las búsquedas en la web. support.google.com/websearch</li>
+        <li>Biblioteca Digital de la Universidad de Guadalajara. Guías para la búsqueda de información. udg.mx</li>
+      </ul>
+      <h2>Inglés básico</h2>
+      <ul>
+        <li>Hojas de trabajo de la clase de inglés: <em>Tabla de palabras en inglés, su traducción y uso</em>, proporcionadas por el docente.</li>
+        <li>Murphy, R. <em>English Grammar in Use</em>. Cambridge University Press.</li>
+        <li>Oxford Learner's Dictionaries. oxfordlearnersdictionaries.com</li>
+        <li>Cambridge Dictionary. dictionary.cambridge.org</li>
+        <li>Merriam-Webster Dictionary. merriam-webster.com</li>
+        <li>Mozilla. Glosario de MDN Web Docs. developer.mozilla.org/es</li>
+      </ul>
+      <h2>Física</h2>
+      <ul>
+        <li>Newton, I. (1687). <em>Philosophiæ Naturalis Principia Mathematica</em>.</li>
+        <li>Serway, R. A. y Jewett, J. W. <em>Física para ciencias e ingeniería</em>. Cengage Learning.</li>
+        <li>Resnick, R., Halliday, D. y Krane, K. S. <em>Física</em>. Grupo Editorial Patria.</li>
+        <li>Young, H. D. y Freedman, R. A. <em>Sears y Zemansky. Física universitaria</em>. Pearson.</li>
+        <li>Hewitt, P. G. <em>Física conceptual</em>. Pearson.</li>
+        <li>Tippens, P. E. <em>Física: conceptos y aplicaciones</em>. McGraw-Hill.</li>
+        <li>Feynman, R. P., Leighton, R. B. y Sands, M. (1963). <em>The Feynman Lectures on Physics</em>. feynmanlectures.caltech.edu</li>
+        <li>Einstein, A. (1905). Zur Elektrodynamik bewegter Körper. <em>Annalen der Physik</em>.</li>
+        <li>Oficina Internacional de Pesas y Medidas, BIPM (2019). <em>The International System of Units (SI)</em>, 9.ª ed. bipm.org</li>
+        <li>NASA. Mars Climate Orbiter Mishap Investigation Board, informe de la fase I (1999). nasa.gov</li>
+        <li>NASA. Experimento del martillo y la pluma en la Luna, misión Apolo 15 (1971). nasa.gov</li>
+        <li>LIGO Scientific Collaboration. Detección de ondas gravitacionales. ligo.caltech.edu</li>
+        <li>CERN. El bosón de Higgs. home.cern</li>
+        <li>Encyclopaedia Britannica. Biografías y artículos sobre Newton, Galileo, Maxwell, Planck y Einstein. britannica.com</li>
+      </ul>
+      <h2>Tecnología de la información</h2>
+      <ul>
+        <li>Schwab, K. (2016). <em>The Fourth Industrial Revolution</em>. World Economic Forum.</li>
+        <li>Russell, S. y Norvig, P. <em>Artificial Intelligence: A Modern Approach</em>. Pearson.</li>
+        <li>Mell, P. y Grance, T. (2011). <em>The NIST Definition of Cloud Computing</em> (SP 800-145). National Institute of Standards and Technology. nist.gov</li>
+        <li>Instituto Nacional de Estadística y Geografía, INEGI. Encuesta Nacional sobre Disponibilidad y Uso de Tecnologías de la Información en los Hogares (ENDUTIH). inegi.org.mx</li>
+        <li>Unión Internacional de Telecomunicaciones, UIT. Informes sobre la brecha digital. itu.int</li>
+        <li>Banco de México. Sistemas de pagos electrónicos (SPEI). banxico.org.mx</li>
+        <li>Instituto Nacional de Ciberseguridad (INCIBE). Guías sobre ciberseguridad. incibe.es</li>
+      </ul>
+      <h2>Sexualidad y perspectiva de género</h2>
+      <ul>
+        <li>Lagarde, M. (1996). <em>Género y feminismo. Desarrollo humano y democracia</em>. Horas y Horas.</li>
+        <li>Organización de las Naciones Unidas (1979). <em>Convención sobre la eliminación de todas las formas de discriminación contra la mujer</em> (CEDAW).</li>
+        <li><em>Constitución Política de los Estados Unidos Mexicanos</em>, artículo 4.º.</li>
+        <li><em>Ley General de Acceso de las Mujeres a una Vida Libre de Violencia</em> (2007). Diario Oficial de la Federación.</li>
+        <li>Instituto Nacional de las Mujeres (INMUJERES). gob.mx/inmujeres</li>
+        <li>ONU Mujeres. Igualdad de género y violencia contra las mujeres. unwomen.org</li>
+        <li>Organización Mundial de la Salud. Salud sexual. who.int</li>
+        <li>Shetterly, M. L. (2016). <em>Hidden Figures</em>. William Morrow.</li>
+        <li>Instituto Mexicano de la Juventud (IMJUVE). Materiales sobre salud sexual y prevención de la violencia. gob.mx/imjuve</li>
+      </ul>
+      <h2>Educación socioemocional</h2>
+      <ul>
+        <li>Ekman, P. (2003). <em>Emotions Revealed</em>. Times Books.</li>
+        <li>Goleman, D. (1995). <em>Emotional Intelligence</em>. Bantam Books.</li>
+        <li>Salovey, P. y Mayer, J. D. (1990). Emotional intelligence. <em>Imagination, Cognition and Personality</em>, 9(3), 185-211.</li>
+        <li>Bisquerra, R. (2000). <em>Educación emocional y bienestar</em>. Praxis.</li>
+        <li>Plutchik, R. (1980). <em>Emotion: A Psychoevolutionary Synthesis</em>. Harper &amp; Row.</li>
+        <li>CASEL. Marco de competencias socioemocionales. casel.org</li>
+        <li>Organización Mundial de la Salud. Salud mental de los adolescentes. who.int</li>
+        <li>UNICEF. Seguridad en línea y ciberacoso. unicef.org</li>
+      </ul>
+      <h2>Historia</h2>
+      <ul>
+        <li>Universidad de Guadalajara. Sitio oficial, historia institucional. udg.mx</li>
+        <li>Universidad de Guadalajara (1994). <em>Ley Orgánica de la Universidad de Guadalajara</em>.</li>
+        <li>Cosío Villegas, D., et al. <em>Historia mínima de México</em>. El Colegio de México.</li>
+        <li>El Colegio de México (2000). <em>Historia general de México</em>.</li>
+        <li>Krauze, E. (1987). <em>Porfirio Díaz, místico de la autoridad</em>. Fondo de Cultura Económica.</li>
+        <li>Meyer, J. <em>La Cristiada</em>. Siglo XXI Editores.</li>
+        <li><em>Constitución Política de los Estados Unidos Mexicanos</em> (1857 y 1917).</li>
+        <li>Secretaría de Educación Pública (SEP). Historia de la institución. sep.gob.mx</li>
+        <li>Universidad Nacional Autónoma de México. Historia de la autonomía universitaria. unam.mx</li>
+        <li>Instituto Nacional de Estudios Históricos de las Revoluciones de México (INEHRM). inehrm.gob.mx</li>
+      </ul>
+      <h2>Diseño y publicación de la página</h2>
+      <ul>
+        <li>Mozilla. MDN Web Docs: HTML, CSS y JavaScript. developer.mozilla.org</li>
+        <li>WHATWG. HTML Living Standard. html.spec.whatwg.org</li>
+        <li>W3C. Web Content Accessibility Guidelines (WCAG) 2.1. w3.org</li>
+        <li>GitHub Docs. Inicio rápido para GitHub Pages. docs.github.com</li>
+        <li>Google. Centro de ayuda de Google Sites. support.google.com/sites</li>
+      </ul>
+  </div>
+</section>
+
+<div id="app" hidden>
+<header>
+  <div class="head-text">
+    <h1>Proyecto integrador</h1>
+  </div>
+  <div class="head-actions">
+    <button class="hbtn dots" id="dots" type="button" aria-label="Más opciones" aria-expanded="false">
+      <i></i><i></i><i></i>
+    </button>
+    <button class="hbtn more" id="more" type="button" aria-expanded="false">Saber más</button>
+    <div class="dropdown" id="dropdown" hidden>
+      <button type="button" id="home">Volver al inicio</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="info" id="info" hidden>
+    <h4>¿Para qué es esta página?</h4>
+    <p>Es el proyecto integrador del equipo 2: un sitio web que reúne en un solo lugar los conocimientos y trabajos de las materias del curso. Sirve para estudiar y repasar los temas, ver cómo se aplican en la vida diaria y mostrar, de forma ordenada, todo lo que se aprendió.</p>
+    <h4>¿Qué contiene?</h4>
+    <ul>
+      <li><strong>Habilidad num:</strong> números y sus propiedades, números primos, MCM, MCD, leyes de los exponentes, criterios de divisibilidad, ley de signos y operaciones básicas, con fórmulas y ejemplos.</li>
+      <li><strong>Lectoescritura:</strong> un texto publicitario e informativo sobre las reglas para buscar información, con su estructura textual.</li>
+      <li><strong>Ingles:</strong> una tabla de 77 palabras con su traducción al español y su uso o definición.</li>
+      <li><strong>Física:</strong> leyes de Newton, MRU, MRUA, Sistema Internacional, física clásica y física moderna.</li>
+      <li><strong>Tecnología:</strong> un informe sobre cómo se usa la tecnología de la información en la industria actual.</li>
+      <li><strong>Sexualidad:</strong> conceptos, derechos y la perspectiva de género aplicada a la ciencia, la tecnología y la vida diaria.</li>
+      <li><strong>Socioemocional:</strong> emociones, competencias emocionales y un manual interactivo de riesgos emocionales y éticos de las tecnologías.</li>
+      <li><strong>Historia:</strong> la historia de la Universidad de Guadalajara y de su contexto.</li>
+    </ul>
+    <h4>¿Cómo se usa?</h4>
+    <p>Elige una materia en la lista y se abrirá su contenido en una sola vista que puedes deslizar hacia abajo. Dentro de cada materia, «Cambiar de materia» te regresa a la lista y «Volver al inicio» te lleva al principio del texto. En Socioemocional, toca los riesgos para ver más y marca las casillas de la autoevaluación. Con las tres líneas de arriba puedes volver a la pantalla de inicio.</p>
+    <h4>¿Cómo está hecha?</h4>
+    <p>Es una página en un solo archivo, creada con HTML, CSS y JavaScript, con el azul #7cdaf9 como color base. Se adapta a celulares y computadoras.</p>
+  </section>
+
+  <section class="panel" id="menu">
+    <div class="subjects">
+      <button class="subject" data-name="Habilidad num" type="button">
+        <span class="name">Habilidad num</span>
+        <span class="stroke" aria-hidden="true"></span>
+        <span class="desc">Cálculo y lógica</span>
+      </button>
+      <button class="subject" data-name="Ingles" type="button">
+        <span class="name">Ingles</span>
+        <span class="stroke" aria-hidden="true"></span>
+        <span class="desc">Idioma y comunicación</span>
+      </button>
+      <button class="subject" data-name="Física" type="button">
+        <span class="name">Física</span>
+        <span class="stroke" aria-hidden="true"></span>
+        <span class="desc">Materia y energía</span>
+      </button>
+      <button class="subject" data-name="Tecnología" type="button">
+        <span class="name">Tecnología</span>
+        <span class="stroke" aria-hidden="true"></span>
+        <span class="desc">Innovación digital</span>
+      </button>
+      <button class="subject" data-name="Sexualidad" type="button">
+        <span class="name">Sexualidad</span>
+        <span class="stroke" aria-hidden="true"></span>
+        <span class="desc">Cuerpo, respeto y cuidado</span>
+      </button>
+      <button class="subject" data-name="Socioemocional" type="button">
+        <span class="name">Socioemocional</span>
+        <span class="stroke" aria-hidden="true"></span>
+        <span class="desc">Emociones y convivencia</span>
+      </button>
+      <button class="subject" data-name="Historia" type="button">
+        <span class="name">Historia</span>
+        <span class="stroke" aria-hidden="true"></span>
+        <span class="desc">Historia de la universidad</span>
+      </button>
+      <button class="subject" data-name="Lectoescritura" type="button">
+        <span class="name">Lectoescritura</span>
+        <span class="stroke" aria-hidden="true"></span>
+        <span class="desc">Búsqueda de información</span>
+      </button>
+    </div>
+  </section>
+
+  <article id="doc" hidden>
+    <div class="doc-bar">
+      <button class="linkbtn" id="change" type="button">&lsaquo; Cambiar de materia</button>
+      <button class="linkbtn" id="toTop" type="button">Volver al inicio</button>
+    </div>
+    <h2 id="docTitle"></h2>
+    <p class="intro" id="docIntro"></p>
+    <div id="docBody"></div>
+    <div class="doc-end">
+      <button class="linkbtn" id="change2" type="button">&lsaquo; Cambiar de materia</button>
+    </div>
+  </article>
+
+  <footer>Proyecto integrador &middot; Demostración escolar</footer>
+</main>
+</div>
+
+<script>
+  const DATA = {
+    "Habilidad num": {
+      title: "Habilidad numérica",
+      intro: "La habilidad numérica es la capacidad de comprender los números, operar con ellos y razonar con rapidez y orden. Estos temas son la base de las matemáticas y de la resolución de problemas.",
+      topics: [
+        { t: "Números y sus propiedades",
+          p: ["Los números naturales (ℕ) sirven para contar: 1, 2, 3… Los enteros (ℤ) añaden el cero y los negativos. Los racionales (ℚ) son los que se pueden escribir como fracción a/b con b ≠ 0, e incluyen decimales exactos y periódicos. Los irracionales, como π o √2, tienen decimales infinitos sin patrón, y juntos con los racionales forman los reales (ℝ).",
+              "Todos estos números se representan en la recta numérica: a la derecha del cero van los positivos y a la izquierda los negativos. El valor absoluto de un número es su distancia al cero, por lo que |−7| = |7| = 7.",
+              "Las operaciones cumplen propiedades que permiten calcular de forma más sencilla. Por ejemplo, 25 · 8 · 4 se resuelve fácil agrupando 25 · 4 = 100 y luego 100 · 8 = 800.",
+              "Cabe agregar que el sistema decimal es posicional: el valor de una cifra depende de su lugar, de modo que en 3 472 el 4 vale 400. Entre dos racionales cualesquiera existen infinitos racionales más, propiedad conocida como densidad. Los números se clasifican también en pares e impares, y se llaman consecutivos si se siguen en el orden natural; la suma de tres consecutivos, por ejemplo, siempre es múltiplo de 3."],
+          f: ["Conmutativa: a + b = b + a  ·  a · b = b · a", "Asociativa: (a + b) + c = a + (b + c)", "Distributiva: a(b + c) = ab + ac", "Elemento neutro: a + 0 = a  ·  a · 1 = a", "Inverso aditivo: a + (−a) = 0"] },
+        { t: "Números primos",
+          p: ["Un número primo es mayor que 1 y solo tiene dos divisores: el 1 y él mismo. Los demás números mayores que 1 son compuestos. El 2 es el único primo par y el 1 no es primo ni compuesto.",
+              "Para saber si un número n es primo basta dividirlo entre los primos menores o iguales que √n. Si ninguno lo divide exactamente, es primo. Por ejemplo, 97: como √97 ≈ 9.8, se prueba con 2, 3, 5 y 7; ninguno lo divide, así que 97 es primo.",
+              "Todo número compuesto se escribe de una sola manera como producto de primos; esto es la descomposición en factores primos, base para calcular el MCM y el MCD. Se obtiene dividiendo entre primos sucesivos: 60 ÷ 2 = 30, 30 ÷ 2 = 15, 15 ÷ 3 = 5, 5 ÷ 5 = 1.",
+              "Euclides demostró, hace unos 2 300 años, que existen infinitos números primos. Los primos gemelos son parejas separadas por dos unidades, como 3 y 5, 11 y 13 o 17 y 19. El procedimiento más clásico para hallar primos es la criba de Eratóstenes: se escriben los números, se tacha el 1, se conserva el 2 y se tachan sus múltiplos, luego se hace lo mismo con el 3, el 5 y así sucesivamente. Hoy los primos grandes tienen una aplicación notable en la criptografía, que protege las comunicaciones y los pagos por internet."],
+          f: ["Primos menores que 50: 2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47", "Ejemplo: 60 = 2<sup>2</sup> · 3 · 5", "Ejemplo: 84 = 2<sup>2</sup> · 3 · 7"] },
+        { t: "MCM",
+          p: ["El mínimo común múltiplo de varios números es el menor número que es múltiplo de todos ellos. Sirve para sumar fracciones con distinto denominador y para problemas de coincidencias, como saber cada cuánto tiempo se encuentran dos eventos que se repiten.",
+              "Método: se descompone cada número en factores primos y se multiplican todos los factores, comunes y no comunes, con su mayor exponente.",
+              "Ejemplo de aplicación: dos autobuses salen juntos de una terminal, uno cada 12 minutos y otro cada 18. Volverán a salir juntos a los 36 minutos, que es el MCM de 12 y 18.",
+              "El MCM es indispensable para operar con fracciones. Para sumar 1/12 + 1/18 se toma como denominador común el MCM, 36: 1/12 = 3/36 y 1/18 = 2/36, de modo que la suma es 5/36. Usar el MCM, y no cualquier denominador común, evita trabajar con números innecesariamente grandes y facilita la simplificación posterior."],
+          f: ["12 = 2<sup>2</sup> · 3  y  18 = 2 · 3<sup>2</sup>  ⇒  MCM = 2<sup>2</sup> · 3<sup>2</sup> = 36", "MCM(a, b) = (a · b) ÷ MCD(a, b)"] },
+        { t: "MCD",
+          p: ["El máximo común divisor es el mayor número que divide exactamente a todos los números dados. Sirve para simplificar fracciones y para repartir o cortar cantidades en partes iguales del mayor tamaño posible.",
+              "Método: se descompone cada número y se toman solo los factores primos comunes, con su menor exponente. También puede usarse el algoritmo de Euclides: se divide el mayor entre el menor y se repite con el divisor y el residuo hasta que el residuo sea 0; el último divisor es el MCD.",
+              "Ejemplo de aplicación: se quieren cortar dos cuerdas de 12 m y 18 m en trozos iguales y lo más largos posible. Cada trozo medirá 6 m, el MCD de 12 y 18.",
+              "Para simplificar la fracción 12/18 se dividen numerador y denominador entre su MCD, que es 6, y se obtiene 2/3, una fracción irreductible. Además, se cumple siempre que MCM(a, b) · MCD(a, b) = a · b; en el ejemplo, 36 · 6 = 216 = 12 · 18, lo que ofrece una forma de comprobar el resultado."],
+          f: ["MCD(12, 18) = 2 · 3 = 6", "Euclides: 18 = 1 · 12 + 6  y  12 = 2 · 6 + 0  ⇒  MCD = 6", "Si MCD(a, b) = 1, los números son primos relativos"] },
+        { t: "Leyes de los exponentes",
+          p: ["Un exponente indica cuántas veces se multiplica la base por sí misma: a<sup>n</sup> = a · a · … · a (n veces). Las leyes de los exponentes permiten operar potencias sin desarrollarlas.",
+              "Ejemplo: 2<sup>3</sup> · 2<sup>4</sup> = 2<sup>7</sup> = 128. Un error frecuente es creer que (a + b)<sup>2</sup> = a<sup>2</sup> + b<sup>2</sup>; en realidad es a<sup>2</sup> + 2ab + b<sup>2</sup>. Las leyes sirven para productos y cocientes, no para sumas.",
+              "Más ejemplos: (2<sup>3</sup>)<sup>2</sup> = 2<sup>6</sup> = 64; 4<sup>−2</sup> = 1 ÷ 16; 5<sup>0</sup> = 1; 9<sup>1/2</sup> = 3 y 8<sup>1/3</sup> = 2. Las potencias de diez son la base de la notación científica, que permite escribir cantidades enormes o diminutas de forma compacta: la velocidad de la luz es aproximadamente 3 × 10<sup>8</sup> m/s."],
+          f: ["a<sup>m</sup> · a<sup>n</sup> = a<sup>m+n</sup>", "a<sup>m</sup> ÷ a<sup>n</sup> = a<sup>m−n</sup>", "(a<sup>m</sup>)<sup>n</sup> = a<sup>m·n</sup>", "(a · b)<sup>n</sup> = a<sup>n</sup> · b<sup>n</sup>  ·  (a ÷ b)<sup>n</sup> = a<sup>n</sup> ÷ b<sup>n</sup>", "a<sup>0</sup> = 1 (a ≠ 0)  ·  a<sup>−n</sup> = 1 ÷ a<sup>n</sup>", "Raíces: a<sup>m/n</sup> = <sup>n</sup>√(a<sup>m</sup>)"] },
+        { t: "Criterios de divisibilidad",
+          p: ["Permiten saber si un número es divisible entre otro sin hacer la división. Son muy útiles para descomponer números en factores primos y para simplificar fracciones.",
+              "Ejemplo: 4 128 termina en cifra par, así que es divisible entre 2; sus cifras suman 4 + 1 + 2 + 8 = 15, múltiplo de 3, así que también lo es entre 3; por lo tanto, es divisible entre 6.",
+              "Una aplicación frecuente es la descomposición en factores primos. Tomemos 252: sus cifras suman 9, así que es divisible entre 9; termina en 2, por lo que lo es entre 2; y sus dos últimas cifras, 52, son múltiplo de 4, de modo que también lo es entre 4. De ello resulta 252 = 4 · 63 = 2<sup>2</sup> · 3<sup>2</sup> · 7."],
+          f: ["Entre 2: termina en cifra par", "Entre 3: la suma de sus cifras es múltiplo de 3", "Entre 4: sus dos últimas cifras forman un múltiplo de 4", "Entre 5: termina en 0 o en 5", "Entre 6: es divisible entre 2 y entre 3", "Entre 8: sus tres últimas cifras forman un múltiplo de 8", "Entre 9: la suma de sus cifras es múltiplo de 9", "Entre 10: termina en 0"] },
+        { t: "Criterios de divisibilidad secundaria",
+          p: ["Son los criterios de números menos inmediatos, como el 7 y el 11, y los que se obtienen combinando los anteriores. Combinar criterios funciona cuando los factores no comparten divisores: por eso 12 = 3 · 4 sí sirve, pero 12 = 2 · 6 no.",
+              "Ejemplo con el 7: en 203 se duplica la última cifra (3 · 2 = 6) y se resta al resto (20 − 6 = 14). Como 14 es múltiplo de 7, 203 también lo es: 203 ÷ 7 = 29.",
+              "Ejemplo con el 11: en 2 728 las cifras en lugar impar suman 2 + 2 = 4 y las de lugar par 7 + 8 = 15. La diferencia es 4 − 15 = −11, múltiplo de 11, por lo que 2 728 es divisible entre 11.",
+              "Un ejemplo con un número mayor: 1 316. Se elimina la última cifra (6) y queda 131; se resta el doble de la cifra eliminada, 131 − 12 = 119. Se repite con 119: 11 − 2 · 9 = −7, que es múltiplo de 7. Por lo tanto, 1 316 es divisible entre 7, y en efecto, 1 316 ÷ 7 = 188."],
+          f: ["Entre 7: (número sin la última cifra) − 2 · (última cifra) es 0 o múltiplo de 7", "Entre 11: (suma de cifras en lugar impar) − (suma en lugar par) es 0 o múltiplo de 11", "Entre 12: es divisible entre 3 y entre 4", "Entre 15: es divisible entre 3 y entre 5", "Entre 18: es divisible entre 2 y entre 9", "Entre 25: termina en 00, 25, 50 o 75"] },
+        { t: "Ley de signos",
+          p: ["La ley de signos indica el signo del resultado al multiplicar o dividir números positivos y negativos: signos iguales dan resultado positivo y signos distintos, negativo.",
+              "Para sumar y restar es distinto: con signos iguales se suman los valores y se conserva el signo; con signos distintos se restan y se conserva el signo del número con mayor valor absoluto. Restar es sumar el opuesto: 5 − (−3) = 5 + 3 = 8.",
+              "En las potencias, un número negativo elevado a un exponente par da resultado positivo, y elevado a un exponente impar, negativo. Así, (−2)<sup>4</sup> = 16 y (−2)<sup>3</sup> = −8.",
+              "Ejemplos: (−3)(−4) = 12; (−12) ÷ 4 = −3; y −2 · 5 · (−3) = 30. En un producto de varios factores, basta contar los negativos: si su cantidad es par, el resultado es positivo; si es impar, negativo. En la vida cotidiana, esta ley aparece al manejar temperaturas bajo cero, deudas y saldos: si la temperatura es de −8 °C y sube 5 grados, queda en −3 °C."],
+          f: ["(+)(+) = +   ·   (−)(−) = +", "(+)(−) = −   ·   (−)(+) = −", "(+) ÷ (+) = +  ·  (−) ÷ (−) = +  ·  (+) ÷ (−) = −", "Suma: −5 − 3 = −8   ·   −5 + 3 = −2   ·   5 − 8 = −3"] },
+        { t: "Operaciones básicas",
+          p: ["Suma, resta, multiplicación y división son la base del cálculo. La resta es la operación inversa de la suma y la división es la inversa de la multiplicación, por lo que cada resultado puede comprobarse con su inversa. La división entre cero no está definida.",
+              "Cuando hay varias operaciones, se resuelven en este orden: primero paréntesis, luego potencias y raíces, después multiplicaciones y divisiones de izquierda a derecha y, al final, sumas y restas.",
+              "Ejemplo: 3 + 4 × 2 = 3 + 8 = 11, no 14. Y si hay paréntesis, (3 + 4) × 2 = 14. En una división con residuo, 47 ÷ 5 da cociente 9 y residuo 2, porque 5 · 9 + 2 = 47.",
+              "El cálculo mental se agiliza con la propiedad distributiva: 15 · 12 = 15 · 10 + 15 · 2 = 150 + 30 = 180. Multiplicar por 10, 100 o 1 000 equivale a recorrer el punto decimal. También es una buena práctica estimar antes de calcular, redondeando los datos, para detectar resultados absurdos: si 398 · 5 da un número cercano a 4 000, hay un error de cálculo."],
+          f: ["Suma: sumando + sumando = total", "Resta: minuendo − sustraendo = diferencia", "Multiplicación: factor × factor = producto", "División: dividendo = divisor × cociente + residuo", "Jerarquía: ( ) → potencias y raíces → × ÷ → + −"] }
+      ]
+    },
+    "Física": {
+      title: "Física",
+      intro: "La física es la ciencia que estudia la materia, la energía y las interacciones entre ellas, desde el movimiento de un balón hasta el comportamiento de los átomos y del universo. Para describir la naturaleza usa magnitudes que se miden y leyes que se expresan con fórmulas.",
+      topics: [
+        { t: "Leyes de Newton",
+          p: ["Isaac Newton las publicó en 1687 en su obra Principia. Describen cómo se mueven los cuerpos cuando actúan fuerzas sobre ellos y son la base de la mecánica clásica. Una fuerza es una interacción capaz de cambiar el estado de movimiento de un cuerpo o de deformarlo; se mide en newtons (N).",
+              "Primera ley (inercia): un cuerpo en reposo permanece en reposo, y uno en movimiento mantiene su velocidad en línea recta, mientras la fuerza neta sobre él sea cero. Por eso, cuando un autobús frena de golpe, los pasajeros siguen avanzando. La inercia depende de la masa: a mayor masa, mayor resistencia a cambiar el movimiento.",
+              "Segunda ley: la aceleración de un cuerpo es directamente proporcional a la fuerza neta que recibe e inversamente proporcional a su masa. Empujar un carrito vacío cuesta menos que uno lleno porque tiene menos masa. Ejemplo: una fuerza neta de 20 N sobre un cuerpo de 5 kg produce una aceleración de 20 ÷ 5 = 4 m/s<sup>2</sup>.",
+              "Tercera ley (acción y reacción): cuando un cuerpo ejerce una fuerza sobre otro, este ejerce sobre el primero otra fuerza de igual magnitud y sentido contrario. Estas fuerzas actúan sobre cuerpos distintos, por eso no se anulan. Así avanza un nadador al empujar el agua hacia atrás y así retrocede un arma al disparar.",
+              "Cabe subrayar que las leyes de Newton solo son estrictamente válidas en los llamados sistemas de referencia inerciales, es decir, aquellos que no aceleran ni giran. Dentro de un autobús que arranca bruscamente, por ejemplo, un objeto parece desplazarse hacia atrás sin que nadie lo empuje; ese efecto aparente se debe a que el propio sistema de referencia está acelerando, y para describirlo se recurre a las fuerzas ficticias. Asimismo, cuando sobre un cuerpo actúan varias fuerzas, es menester sumarlas vectorialmente: la fuerza neta es la resultante de todas ellas, y dos fuerzas iguales y opuestas sobre un mismo cuerpo se anulan entre sí.",
+              "Un caso ilustrativo es el de un libro apoyado sobre una mesa. El peso lo jala hacia abajo, pero la mesa ejerce una fuerza normal hacia arriba de igual magnitud, de modo que la fuerza neta es nula y el libro permanece en reposo. No debe confundirse ese par con uno de acción y reacción, pues ambas fuerzas actúan sobre el mismo cuerpo; la verdadera reacción al peso del libro es la atracción que el libro ejerce sobre la Tierra. Otro ejemplo resuelto: un bloque de 10 kg es jalado con 50 N sobre una superficie que opone una fricción de 20 N; la fuerza neta es de 30 N y, por la segunda ley, su aceleración es de 3 m/s<sup>2</sup>.",
+              "La trascendencia histórica de estas leyes es difícil de exagerar. Junto con la ley de la gravitación universal, permitieron explicar con una sola teoría tanto la caída de una manzana como el movimiento de la Luna alrededor de la Tierra, unificando la física celeste y la terrestre, que hasta entonces se concebían como mundos distintos. Su poder predictivo fue tal que, a partir de las irregularidades observadas en la órbita de Urano, se infirió la existencia de un planeta desconocido, Neptuno, descubierto en 1846 justo donde los cálculos indicaban."],
+          f: ["1.ª ley: ΣF = 0 ⇒ v = constante", "2.ª ley: F = m · a   (1 N = 1 kg · m/s<sup>2</sup>)", "3.ª ley: F<sub>12</sub> = −F<sub>21</sub>", "Peso: W = m · g   (g ≈ 9.8 m/s<sup>2</sup>)"] },
+        { t: "MRU",
+          p: ["El movimiento rectilíneo uniforme (MRU) es el de un cuerpo que se mueve en línea recta con velocidad constante. Esto significa que recorre distancias iguales en tiempos iguales, que no cambia ni su rapidez ni su dirección y que su aceleración es cero.",
+              "La rapidez es cuánto se recorre por unidad de tiempo; la velocidad añade la dirección y el sentido. En el MRU la gráfica distancia-tiempo es una recta inclinada, cuya pendiente es la velocidad, y la gráfica velocidad-tiempo es una recta horizontal.",
+              "Para convertir de km/h a m/s se divide entre 3.6, y de m/s a km/h se multiplica por 3.6. Ejemplo: un auto que viaja a 72 km/h va a 20 m/s; en 15 s recorre d = 20 · 15 = 300 m.",
+              "En la vida real, el MRU perfecto es más una idealización que una realidad: un tren en una vía recta que avanza a velocidad de crucero, una cinta transportadora o una nave en el espacio lejos de cualquier astro se aproximan a él, pero siempre intervienen pequeñas fricciones y variaciones. Aun así, el modelo es valiosísimo, porque constituye el punto de partida para analizar movimientos más complejos y porque, en la práctica, muchos desplazamientos pueden tratarse como uniformes durante intervalos breves.",
+              "Conviene recordar que la velocidad es relativa al observador. Si una persona camina a 1 m/s dentro de un tren que se mueve a 20 m/s, para quien la observa desde el andén su velocidad es de 21 m/s si camina en el mismo sentido del tren, y de 19 m/s si lo hace en sentido contrario. Esta idea permite resolver los problemas de encuentro y de alcance. Ejemplo de encuentro: dos autos separados 300 m se aproximan uno al otro con rapideces de 20 m/s y 10 m/s; como la rapidez relativa de aproximación es de 30 m/s, se encontrarán al cabo de t = 300 ÷ 30 = 10 s. Ejemplo de alcance: un auto a 25 m/s persigue a otro que va a 20 m/s, a 100 m por delante; la diferencia de rapideces es de 5 m/s, de modo que lo alcanzará en 100 ÷ 5 = 20 s.",
+              "Finalmente, la lectura de las gráficas es una destreza esencial. En la gráfica distancia-tiempo, cuanto más inclinada es la recta, mayor es la velocidad; en la gráfica velocidad-tiempo, el área del rectángulo comprendido bajo la recta equivale a la distancia recorrida. También debe distinguirse entre rapidez media (distancia total recorrida entre el tiempo empleado) y velocidad media (desplazamiento entre el tiempo), pues en una trayectoria que regresa al punto de partida el desplazamiento es nulo y, con él, la velocidad media."],
+          f: ["v = d ÷ t", "d = v · t", "t = d ÷ v", "Conversión: 1 m/s = 3.6 km/h"] },
+        { t: "MRUA",
+          p: ["El movimiento rectilíneo uniformemente acelerado (MRUA) ocurre en línea recta con aceleración constante: la velocidad cambia la misma cantidad en cada segundo. La aceleración se mide en m/s<sup>2</sup>. Si el cuerpo aumenta su rapidez, la aceleración es positiva; si frena, es negativa (a veces se llama desaceleración).",
+              "La gráfica velocidad-tiempo es una recta inclinada y su pendiente es la aceleración; el área bajo esa recta es la distancia recorrida. La caída libre es un MRUA vertical con a = g ≈ 9.8 m/s<sup>2</sup>, sin considerar la resistencia del aire.",
+              "Ejemplo: un auto parte del reposo (v<sub>0</sub> = 0) con a = 3 m/s<sup>2</sup>. A los 5 s su velocidad es v = 3 · 5 = 15 m/s y ha recorrido d = ½ · 3 · 5<sup>2</sup> = 37.5 m.",
+              "Una expresión muy útil se obtiene al notar que, con aceleración constante, la velocidad media es el promedio de la inicial y la final, de modo que d = ½ · (v<sub>0</sub> + v) · t. Ejemplo de frenado: un auto que viaja a 20 m/s aplica los frenos con una aceleración de −5 m/s<sup>2</sup>. Tarda t = 20 ÷ 5 = 4 s en detenerse y recorre d = 20<sup>2</sup> ÷ (2 · 5) = 40 m. De aquí se desprende una consecuencia de enorme importancia en la seguridad vial: como la distancia de frenado depende del cuadrado de la velocidad, al duplicar la rapidez la distancia necesaria para detenerse se cuadruplica.",
+              "El tiro vertical es otro caso notable. Cuando un objeto se lanza hacia arriba, sube con una aceleración de −g, hasta que su velocidad se anula en el punto más alto, y luego desciende con aceleración +g. El tiempo de subida es t = v<sub>0</sub> ÷ g y la altura máxima, h = v<sub>0</sub><sup>2</sup> ÷ (2g). Si se lanza una piedra a 19.6 m/s, sube durante 2 s y alcanza una altura de 19.6 m; el tiempo total en el aire es el doble, pues la subida y la bajada son simétricas.",
+              "Fue Galileo Galilei quien, a comienzos del siglo XVII, estudió estos movimientos mediante planos inclinados y descubrió que la distancia recorrida es proporcional al cuadrado del tiempo. Asimismo, refutó la creencia aristotélica de que los cuerpos más pesados caen más rápido: en ausencia de aire, todos caen con la misma aceleración. Esta predicción se comprobó de manera espectacular en 1971, cuando un astronauta de la misión Apolo 15 soltó simultáneamente un martillo y una pluma en la Luna y ambos tocaron la superficie al mismo tiempo."],
+          f: ["a = (v − v<sub>0</sub>) ÷ t", "v = v<sub>0</sub> + a · t", "d = v<sub>0</sub> · t + ½ · a · t<sup>2</sup>", "v<sup>2</sup> = v<sub>0</sub><sup>2</sup> + 2 · a · d", "Caída libre desde el reposo: v = g · t  ·  h = ½ · g · t<sup>2</sup>"] },
+        { t: "Sistema Internacional (SI)",
+          p: ["Es el sistema de unidades adoptado en 1960 y usado hoy en casi todo el mundo, para que científicos, ingenieros y comerciantes puedan comparar sus mediciones. Se basa en siete magnitudes fundamentales; todas las demás, llamadas derivadas, se obtienen combinándolas. En 2019 se redefinieron sus unidades a partir de constantes de la naturaleza, como la constante de Planck para el kilogramo.",
+              "Los prefijos permiten expresar cantidades muy grandes o muy pequeñas sin escribir muchos ceros. Además, la notación científica escribe un número como producto de una cifra por una potencia de diez.",
+              "Ejemplos de conversión: 5 km = 5 × 10<sup>3</sup> m = 5 000 m; 250 g = 0.25 kg; 30 min = 1 800 s.",
+              "El antecedente del SI es el sistema métrico decimal, surgido durante la Revolución Francesa a finales del siglo XVIII con la pretensión de que las medidas fueran universales, racionales y basadas en la naturaleza. El metro se definió entonces como la diezmillonésima parte de la distancia del polo norte al ecuador a lo largo de un meridiano. En 1875 se firmó la Convención del Metro, un tratado internacional que dio origen a los patrones comunes de medida, y en 1960 se estableció formalmente el SI. Hoy el segundo se define a partir de la radiación de los átomos de cesio, y el metro, como la distancia que recorre la luz en el vacío en 1/299 792 458 de segundo.",
+              "Un recurso poderoso es el análisis dimensional, que consiste en comprobar que las unidades de una fórmula sean coherentes. Si la distancia se obtiene como d = v · t, las unidades deben ser (m/s) · s = m, lo cual es consistente. Un error de unidades puede tener consecuencias reales: en 1999 la sonda Mars Climate Orbiter, de la NASA, se perdió al aproximarse a Marte porque un equipo calculó con unidades del sistema inglés y otro con newtons, y los datos nunca se convirtieron.",
+              "Para convertir unidades se multiplica por factores equivalentes a la unidad. Por ejemplo, 1 h = 3 600 s, de modo que 90 km/h = 90 000 m ÷ 3 600 s = 25 m/s. Y 1 litro equivale a 10<sup>−3</sup> m<sup>3</sup>. También conviene cuidar las cifras significativas: un resultado no debe expresarse con más precisión de la que tienen los datos de los que proviene."],
+          f: ["Longitud: metro (m)  ·  Masa: kilogramo (kg)  ·  Tiempo: segundo (s)", "Corriente eléctrica: amperio (A)  ·  Temperatura: kelvin (K)", "Cantidad de sustancia: mol  ·  Intensidad luminosa: candela (cd)", "Derivadas: N = kg·m/s<sup>2</sup>  ·  J = N·m  ·  W = J/s  ·  Pa = N/m<sup>2</sup>", "Prefijos: giga = 10<sup>9</sup>  ·  mega = 10<sup>6</sup>  ·  kilo = 10<sup>3</sup>", "Prefijos: centi = 10<sup>−2</sup>  ·  mili = 10<sup>−3</sup>  ·  micro = 10<sup>−6</sup>"] },
+        { t: "Física clásica",
+          p: ["Es la física desarrollada hasta finales del siglo XIX. Estudia los fenómenos a escala cotidiana, con cuerpos visibles y velocidades mucho menores que la de la luz. Sus ramas principales son la mecánica (Galileo y Newton), la termodinámica (Carnot, Joule), el electromagnetismo (Faraday y Maxwell), la óptica y la acústica.",
+              "Se apoya en ideas como que el tiempo y el espacio son absolutos y que, si se conocen las condiciones iniciales, se puede predecir el movimiento futuro de un sistema. Esta visión explica con enorme precisión desde la caída de un objeto hasta el movimiento de los planetas y el funcionamiento de motores y circuitos.",
+              "Sin embargo, a finales del siglo XIX aparecieron fenómenos que no podía explicar, como la radiación de los cuerpos calientes o el efecto fotoeléctrico. Esas limitaciones abrieron el camino a la física moderna.",
+              "La termodinámica merece mención aparte. Sus cuatro leyes gobiernan el calor y la energía: la ley cero establece el concepto de equilibrio térmico y, por tanto, de temperatura; la primera afirma que la energía se conserva; la segunda señala que el calor fluye espontáneamente del cuerpo caliente al frío y que la entropía, una medida del desorden, tiende a aumentar en un sistema aislado; y la tercera establece que es imposible alcanzar el cero absoluto. De estas ideas nació la máquina de vapor, motor de la Revolución Industrial.",
+              "El electromagnetismo, por su parte, alcanzó su culminación en la década de 1860, cuando James Clerk Maxwell reunió la electricidad, el magnetismo y la luz en un conjunto de cuatro ecuaciones. De ellas se desprendía que existían ondas electromagnéticas que viajaban a la velocidad de la luz, predicción confirmada por Heinrich Hertz en 1887, y que desembocó en la radio, la televisión y las telecomunicaciones modernas.",
+              "A tal punto parecía completo el edificio de la física clásica que, en 1900, Lord Kelvin afirmó que solo restaban dos «nubecillas» en el horizonte: el resultado inexplicable del experimento de Michelson y Morley sobre la velocidad de la luz y la radiación de los cuerpos calientes. Paradójicamente, esas dos nubes fueron el origen de dos revoluciones: la relatividad y la mecánica cuántica."],
+          f: ["Energía cinética: E<sub>c</sub> = ½ · m · v<sup>2</sup>", "Energía potencial: E<sub>p</sub> = m · g · h", "Gravitación: F = G · m<sub>1</sub> · m<sub>2</sub> ÷ r<sup>2</sup>", "Ley de Ohm: V = I · R", "Primera ley de la termodinámica: ΔU = Q − W"] },
+        { t: "Física moderna",
+          p: ["Nació a inicios del siglo XX para explicar lo que la física clásica no podía. En 1900 Max Planck propuso que la energía se emite en paquetes, llamados cuantos. En 1905 Albert Einstein explicó el efecto fotoeléctrico con la idea de que la luz se compone de fotones y formuló la relatividad especial; en 1915 presentó la relatividad general, que describe la gravedad como una curvatura del espacio-tiempo.",
+              "La mecánica cuántica se desarrolló con Bohr (modelo del átomo, 1913), De Broglie, Schrödinger y Heisenberg. Sostiene que la materia y la luz tienen comportamiento de onda y de partícula, y que no se pueden conocer con precisión absoluta, al mismo tiempo, la posición y el momento de una partícula (principio de incertidumbre).",
+              "Sus aplicaciones están en la vida diaria: el láser, los transistores y chips de los dispositivos electrónicos, la resonancia magnética, la energía nuclear y el GPS, que necesita correcciones relativistas para ser exacto.",
+              "Un concepto central es la dualidad onda-partícula: la luz y la materia pueden manifestar ambos comportamientos, según cómo se las observe. El experimento de la doble rendija lo ilustra: electrones lanzados uno por uno producen, con el tiempo, un patrón de interferencia propio de las ondas. De ahí también el célebre pensamiento del gato de Schrödinger, ideado para mostrar lo paradójico de aplicar la superposición cuántica a objetos cotidianos, y el entrelazamiento, fenómeno por el cual dos partículas permanecen correlacionadas aunque se hallen muy distantes.",
+              "La relatividad general recibió su espaldarazo en 1919, cuando, durante un eclipse solar, el astrónomo Arthur Eddington constató que la luz de las estrellas se desviaba al pasar cerca del Sol, tal como se había pronosticado. En 2015 el observatorio LIGO detectó por primera vez ondas gravitacionales, oscilaciones del espacio-tiempo producidas por la fusión de dos agujeros negros, y en 2012 el gran colisionador de hadrones del CERN confirmó el bosón de Higgs, pieza fundamental del Modelo Estándar de las partículas elementales.",
+              "Cabe señalar, por último, que la física moderna sigue abierta. Persisten incógnitas formidables: la naturaleza de la materia oscura y de la energía oscura, que juntas constituyen la mayor parte del universo, y la ausencia de una teoría que unifique la relatividad general con la mecánica cuántica."],
+          f: ["Equivalencia masa-energía: E = m · c<sup>2</sup>   (c ≈ 3 × 10<sup>8</sup> m/s)", "Energía del fotón: E = h · f", "Longitud de onda de De Broglie: λ = h ÷ p", "Incertidumbre: Δx · Δp ≥ ħ ÷ 2", "Dilatación del tiempo: t = t<sub>0</sub> ÷ √(1 − v<sup>2</sup>/c<sup>2</sup>)"] }
+      ]
+    },
+    "Socioemocional": {
+      title: "Socioemocional",
+      intro: "El aprendizaje socioemocional es el proceso mediante el cual las personas aprenden a comprender y manejar sus emociones, a relacionarse con los demás y a tomar decisiones responsables.",
+      topics: [
+        { t: "Emociones básicas",
+          p: ["Según el psicólogo Paul Ekman, que estudió cómo se expresan las emociones en distintas culturas, las emociones básicas son seis: alegría, tristeza, miedo, ira, sorpresa y asco. Son universales, breves e intensas, y cada una cumple una función que nos ayuda a adaptarnos.",
+              "La alegría aparece cuando algo nos gusta o logramos algo, y fortalece los vínculos. La tristeza surge ante una pérdida y nos invita a detenernos, reflexionar y pedir apoyo. El miedo nos alerta de un peligro y nos prepara para huir o protegernos. La ira surge ante un obstáculo o una injusticia y puede impulsarnos a poner límites. La sorpresa atrapa nuestra atención ante algo inesperado. El asco nos aleja de lo que podría dañarnos.",
+              "De la combinación de las básicas surgen emociones más complejas, llamadas secundarias, como la culpa, la vergüenza, los celos o el orgullo. Ninguna emoción es buena o mala por sí misma: el reto no es eliminarlas, sino reconocerlas, ponerles nombre y expresarlas de manera adecuada.",
+              "El psicólogo Robert Plutchik propuso una rueda con ocho emociones primarias, dispuestas en pares opuestos: alegría y tristeza, confianza y aversión, miedo e ira, sorpresa y anticipación. Según este modelo, las emociones varían en intensidad (la inquietud es un miedo leve; el terror, uno extremo) y se combinan entre sí, como el optimismo, que mezcla anticipación y alegría.",
+              "Desde la neurociencia se sabe que la amígdala, una estructura del cerebro, detecta amenazas y dispara respuestas en milésimas de segundo, antes de que la corteza prefrontal, encargada del razonamiento, intervenga. A ese fenómeno, en que una emoción intensa nos desborda, Daniel Goleman lo llamó «secuestro emocional». Para regularlo existen estrategias: respirar profundo y lento, detenerse unos segundos antes de responder, ponerle nombre a lo que se siente y replantear la situación desde otra perspectiva. Esta capacidad se relaciona con la inteligencia emocional, concepto formulado por Peter Salovey y John Mayer en 1990."] },
+        { t: "Qué es una emoción, sentimiento y afecto",
+          p: ["Una emoción es una reacción rápida e intensa del organismo ante un estímulo, que combina cambios en el cuerpo (como el ritmo cardíaco), una expresión y una tendencia a actuar. Aparece de forma automática, por ejemplo, el miedo ante un ruido fuerte.",
+              "Un sentimiento es la valoración consciente de lo que se experimenta; es más duradero y está influido por los pensamientos y las experiencias. El cariño hacia un amigo o la tristeza que dura varios días son sentimientos. A diferencia de la emoción, que se siente de inmediato, el sentimiento se elabora.",
+              "El afecto es el término más amplio: engloba emociones, sentimientos y estados de ánimo, y se refiere al tono emocional con el que vivimos y a los vínculos que establecemos con otras personas. Los estados de ánimo, como el buen humor o el desánimo, son más difusos y prolongados que las emociones.",
+              "Distinguir estos conceptos tiene una utilidad práctica. Imaginemos a un estudiante que recibe una calificación baja: la emoción inmediata puede ser la sorpresa o la tristeza; el sentimiento que se elabora después, la frustración o la vergüenza; el estado de ánimo, un cierto desánimo durante la semana; y el afecto, la manera en que, en ese lapso, se relaciona con sus compañeros y su familia.",
+              "También es habitual la ambivalencia, es decir, experimentar emociones opuestas a la vez, como la alegría y la nostalgia al graduarse. Hay personas que encuentran dificultad para identificar y describir lo que sienten, condición llamada alexitimia; ampliar el vocabulario emocional ayuda a comprenderse mejor, pues lo que se nombra con precisión resulta más fácil de manejar."],
+          f: ["Emoción: breve, intensa y automática", "Sentimiento: más duradero, consciente y elaborado", "Estado de ánimo: difuso y prolongado, sin causa evidente", "Afecto: término general que reúne todo lo anterior"] },
+        { t: "Competencias emocionales",
+          p: ["Las competencias emocionales son el conjunto de conocimientos, habilidades y actitudes necesarios para comprender, expresar y regular las emociones de forma apropiada. A diferencia de un rasgo de carácter, se pueden aprender y entrenar. Uno de los modelos más conocidos es el de Rafael Bisquerra, que las organiza en cinco bloques.",
+              "Desarrollarlas mejora la convivencia, reduce los conflictos, favorece la concentración y el aprendizaje y protege el bienestar. En la escuela se practican, por ejemplo, al escuchar con atención, pedir ayuda, trabajar en equipo o resolver un desacuerdo sin agresión.",
+              "Cada bloque se manifiesta en conductas concretas. La conciencia emocional se ejerce al decir «me siento molesto» en lugar de limitarse a actuar con enojo. La regulación implica tolerar la frustración y posponer una respuesta impulsiva. La autonomía incluye la resiliencia, la capacidad de recuperarse tras una adversidad. Y la competencia social exige empatía, tanto cognitiva (comprender lo que otro piensa) como afectiva (compartir lo que siente), así como asertividad: expresar las propias ideas con firmeza y respeto, sin caer en la pasividad, que evita el conflicto a costa de uno mismo, ni en la agresividad, que impone la voluntad a costa de los demás."],
+          f: ["Conciencia emocional: reconocer y nombrar las propias emociones y las de los demás", "Regulación emocional: manejar las emociones de forma equilibrada, tolerar la frustración y expresar sin dañar", "Autonomía emocional: autoestima, automotivación y capacidad de decidir por uno mismo", "Competencia social: comunicación, empatía, respeto y trabajo en equipo", "Competencias para la vida y el bienestar: tomar decisiones responsables, resolver conflictos y buscar el bienestar propio y colectivo"] },
+        { t: "Dimensiones personal, social y educativa",
+          p: ["La dimensión personal se refiere a la relación con uno mismo: autoconocimiento, autoestima, autocontrol y motivación. Una persona que se conoce y se valora puede enfrentar mejor los retos y pedir ayuda cuando la necesita.",
+              "La dimensión social abarca la forma en que nos relacionamos con los demás: empatía, comunicación asertiva (decir lo que pensamos con respeto), colaboración, convivencia y solución pacífica de los conflictos. Incluye también la responsabilidad con la comunidad.",
+              "La dimensión educativa reconoce que las emociones influyen en el aprendizaje. La motivación, la atención y la confianza dependen del estado emocional; por eso un clima escolar de respeto y apoyo favorece el rendimiento, la permanencia en la escuela y el bienestar de estudiantes y docentes.",
+              "Las tres dimensiones están conectadas: lo que ocurre dentro de la persona influye en cómo se relaciona y en cómo aprende, y viceversa.",
+              "Una referencia internacional es el modelo de CASEL, que propone cinco competencias: autoconciencia, autogestión, conciencia social, habilidades de relación y toma responsable de decisiones. Estas se desarrollan en el aula, en la familia y en la comunidad, y su práctica sistemática se relaciona con una mejor convivencia, con menos casos de acoso escolar y con un mayor bienestar de todos los integrantes de la escuela.",
+              "El bienestar docente también forma parte de esta dimensión: un maestro que maneja su propio estrés y se comunica con respeto es un modelo cotidiano de las habilidades que se desea formar. En suma, educar lo socioemocional no es un complemento, sino parte del propósito de la educación: formar personas que sepan aprender, convivir y vivir con plenitud."] },
+        { t: "Manual digital interactivo, parte 1: riesgos emocionales de las tecnologías",
+          p: ["Este manual es interactivo: toca cada riesgo para ver sus señales y qué hacer. Las tecnologías ofrecen enormes beneficios, pero su uso sin cuidado puede afectar las emociones."],
+          acc: [
+            ["Ansiedad por desconexión (FOMO)", "<strong>Señales:</strong> revisar el celular a cada rato, sentir angustia al no tener conexión o temor a perderse de lo que otros hacen. <strong>Qué hacer:</strong> programar horarios sin pantalla, silenciar notificaciones y recordar que lo que se publica es solo una parte de la vida de los demás."],
+            ["Comparación social y baja autoestima", "<strong>Señales:</strong> sentirse inferior al ver fotos o logros ajenos. <strong>Qué hacer:</strong> seguir cuentas que aporten, recordar que las imágenes se editan y valorar los propios avances, no los de otros."],
+            ["Ciberacoso", "<strong>Señales:</strong> burlas, amenazas o exclusión en línea, tristeza o miedo de entrar a una plataforma. <strong>Qué hacer:</strong> no responder, guardar capturas, bloquear y reportar, y contárselo a un adulto de confianza. Nadie merece ser acosado."],
+            ["Uso excesivo y falta de sueño", "<strong>Señales:</strong> perder la noción del tiempo, dormir menos, bajar el rendimiento escolar. <strong>Qué hacer:</strong> dejar el celular fuera de la cama, fijar límites de uso y reemplazar parte del tiempo en pantalla por actividades físicas o convivencia."],
+            ["Aislamiento y relaciones débiles", "<strong>Señales:</strong> preferir siempre el chat sobre ver a las personas, sentirse solo aun con muchos contactos. <strong>Qué hacer:</strong> equilibrar lo virtual con encuentros reales y conversaciones cara a cara."],
+            ["Enojo y conflicto en línea", "<strong>Señales:</strong> responder de inmediato con agresividad en discusiones o juegos. <strong>Qué hacer:</strong> respirar, esperar unos minutos antes de escribir y preguntarse si lo diría en persona."]
+          ] },
+        { t: "Manual digital interactivo, parte 2: riesgos éticos de las tecnologías",
+          p: ["Además de las emociones, las tecnologías plantean decisiones éticas: lo que hacemos en línea afecta a otras personas. Toca cada riesgo para ver cómo gestionarlo."],
+          acc: [
+            ["Privacidad y datos personales", "<strong>Riesgo:</strong> compartir datos que permitan identificarte o ubicarte. <strong>Gestión:</strong> revisar quién ve tus publicaciones, no publicar dirección ni horarios, usar contraseñas distintas y verificación en dos pasos."],
+            ["Huella digital", "<strong>Riesgo:</strong> lo que se publica puede permanecer años y afectar la reputación. <strong>Gestión:</strong> pensar antes de publicar: «¿me gustaría que lo vieran mis familiares o un futuro empleador?»."],
+            ["Desinformación", "<strong>Riesgo:</strong> compartir noticias falsas que confunden o dañan. <strong>Gestión:</strong> revisar la fuente y la fecha, contrastar en más de un sitio y no compartir lo que no se haya verificado."],
+            ["Plagio y honestidad académica", "<strong>Riesgo:</strong> copiar trabajos o presentar como propio lo que hizo otra persona o una herramienta. <strong>Gestión:</strong> citar las fuentes, redactar con palabras propias y declarar cuando se usó ayuda."],
+            ["Uso responsable de la inteligencia artificial", "<strong>Riesgo:</strong> confiar ciegamente en respuestas que pueden tener errores o sesgos, o dejar de aprender. <strong>Gestión:</strong> verificar lo que responde, usarla como apoyo y no como sustituto del propio esfuerzo."],
+            ["Consentimiento al compartir imágenes", "<strong>Riesgo:</strong> publicar fotos o videos de otras personas sin permiso. <strong>Gestión:</strong> pedir autorización siempre y no difundir material íntimo ni humillante."]
+          ] },
+        { t: "Manual digital interactivo, parte 3: autoevaluación",
+          p: ["Marca los hábitos que ya practicas para ver cómo vas en la gestión de riesgos."],
+          check: { title: "Mis hábitos digitales", items: ["Reviso quién puede ver mis publicaciones", "Uso contraseñas distintas y verificación en dos pasos", "Pido permiso antes de compartir fotos de otras personas", "Contrasto una noticia en más de una fuente antes de compartirla", "Dejo las pantallas al menos una hora antes de dormir", "Cito mis fuentes y no copio trabajos ajenos", "Hablo con alguien de confianza si algo en línea me incomoda", "Evito discutir en línea cuando estoy enojado"] } }
+      ]
+    },
+    "Historia": {
+      title: "Historia",
+      intro: "Un recorrido por la historia de la Universidad de Guadalajara, desde su fundación en la época colonial hasta su organización actual en red, dentro del contexto de la historia de México y de Jalisco.",
+      topics: [
+        { t: "La Real Universidad de Guadalajara 1792",
+          p: ["A finales del siglo XVIII, la Nueva España tenía una sola universidad, la de México, fundada en 1551. Guadalajara, capital del Reino de la Nueva Galicia y sede de una Real Audiencia, era una de las ciudades más importantes del occidente, pero quienes querían estudiar una carrera debían viajar a la capital o conformarse con los colegios locales.",
+              "El obispo fray Antonio Alcalde y Barriga, que gobernó la diócesis desde 1771, fue el gran impulsor de la idea. Se le recuerda por obras de beneficencia y educación, como el Hospital de Belén, y por su apoyo a la fundación de la universidad. El rey Carlos IV autorizó su creación mediante una real cédula en 1791, y la universidad se inauguró el 3 de noviembre de 1792. Alcalde falleció meses antes, sin ver la apertura.",
+              "Se instaló en el edificio del antiguo Colegio de Santo Tomás, que había pertenecido a los jesuitas hasta su expulsión de los dominios españoles en 1767, y su primer rector fue José Simeón de Uria. Se enseñaron, entre otras, las cátedras de teología, cánones, derecho civil, medicina y cirugía, y se otorgaban los grados de bachiller, licenciado y doctor.",
+              "Por ser una institución real, dependía de la Corona y reflejaba la cultura de la época, con fuerte influencia de la Iglesia. Aun así, dio a la región una formación propia de profesionistas, que más tarde participarían en la vida política y cultural del país.",
+              "Su organización seguía el modelo de las universidades de Salamanca y de México: un rector, un claustro de doctores y estatutos que regulaban las cátedras, los exámenes y las ceremonias. El latín era la lengua académica y los grados se obtenían tras exámenes públicos y solemnes. Cabe subrayar que, aunque su vida colonial fue breve, pues apenas transcurrieron unas tres décadas antes de la Independencia, dejó una tradición que la refundación de 1925 reivindicaría como propia."] },
+        { t: "Las clausuras",
+          p: ["Tras la Independencia (1821), México entró en una larga etapa de inestabilidad política, con luchas entre federalistas y centralistas y, después, entre liberales y conservadores. Las instituciones educativas quedaron en medio de esa disputa.",
+              "En Jalisco, que se constituyó como estado en 1823, los liberales veían a la universidad como una institución heredada de la Colonia, ligada a la Iglesia y a los privilegios corporativos. En 1826, durante el gobierno de Prisciliano Sánchez, fue clausurada y reemplazada por el Instituto de Ciencias del Estado, que debía ofrecer una enseñanza laica y útil para el nuevo país.",
+              "Durante buena parte del siglo XIX la institución fue restablecida y cerrada de nuevo según el grupo que estaba en el poder: los gobiernos conservadores y centralistas tendían a restaurarla, y los liberales, a clausurarla. Su cierre definitivo llegó en 1861, en plena etapa de la Reforma.",
+              "A partir de entonces, la educación superior en Jalisco continuó en escuelas profesionales separadas, y Guadalajara estuvo sin universidad hasta bien entrado el siglo XX.",
+              "Las clausuras no fueron simples decisiones administrativas, sino la expresión de dos proyectos de nación contrapuestos. Para los liberales, la universidad era un anacronismo, un resabio de los privilegios coloniales; para los conservadores, era la custodia de una tradición que no convenía abandonar. Esa tensión explica por qué su historia decimonónica es una sucesión de aperturas y cierres, y por qué, cuando faltaba la universidad, los grados profesionales se otorgaban desde escuelas aisladas, con menor prestigio y sin un cuerpo académico común."] },
+        { t: "Leyes de Reforma",
+          p: ["Se llama Reforma al conjunto de transformaciones impulsadas por los liberales mexicanos entre 1855 y 1863, con Benito Juárez como figura central. Su objetivo era construir un Estado moderno y laico, reducir el poder económico y político del clero y de los fueros especiales, y garantizar la igualdad ante la ley.",
+              "Entre las leyes más importantes están la Ley Juárez (1855), que suprimió los tribunales especiales del clero y del ejército para asuntos civiles; la Ley Lerdo (1856), que obligó a vender las propiedades de corporaciones civiles y eclesiásticas; y la Constitución de 1857, que reconoció derechos y libertades individuales. Su rechazo por parte de los conservadores provocó la Guerra de Reforma (1858-1861).",
+              "En 1859 y 1860, desde Veracruz, Juárez expidió las leyes que nacionalizaron los bienes eclesiásticos, separaron la Iglesia del Estado, establecieron el matrimonio civil y el registro civil, y decretaron la libertad de cultos.",
+              "En educación, la Reforma impulsó una enseñanza pública y laica. En 1867 la Ley Orgánica de Instrucción Pública creó la Escuela Nacional Preparatoria bajo la dirección de Gabino Barreda. En Jalisco, el triunfo liberal coincidió con el cierre definitivo de la universidad de origen colonial.",
+              "Cabe subrayar que la Reforma no fue solo un cambio jurídico, sino también cultural y económico: se secularizaron los cementerios, se redujeron las fiestas religiosas oficiales y se transformó la propiedad de la tierra. La Ley Lerdo, pensada para dinamizar la economía, tuvo consecuencias no previstas: al afectar también a los pueblos indígenas que poseían tierras en común, favoreció la concentración de la tierra en grandes haciendas. Es un ejemplo de cómo una medida bienintencionada puede producir efectos contrarios a los buscados."] },
+        { t: "Del régimen de Porfirio Díaz al Plan de Agua Prieta",
+          p: ["Porfirio Díaz llegó al poder con el Plan de Tuxtepec (1876) y gobernó, con una breve pausa entre 1880 y 1884, hasta 1911. Su régimen aseguró la paz y promovió el crecimiento económico, con ferrocarriles, inversión extranjera y obras públicas, y también la educación, con el impulso del positivismo. En 1910 Justo Sierra fundó la Universidad Nacional de México.",
+              "Pero ese progreso tuvo un costo político: la competencia política estaba muy limitada. Díaz se reeligió una y otra vez, las elecciones eran controladas, los gobernadores y jefes políticos le debían lealtad y se reprimía a la prensa y a la oposición. Hubo poca participación democrática y el poder se concentró en un pequeño grupo.",
+              "El descontento llevó a la Revolución de 1910, iniciada por Francisco I. Madero con el Plan de San Luis. Díaz renunció en 1911, pero siguieron años de violencia: el asesinato de Madero (1913), el gobierno de Victoriano Huerta y la lucha de los constitucionalistas encabezados por Venustiano Carranza, que promulgó la Constitución de 1917.",
+              "En 1920, Carranza intentó imponer a su sucesor. Los generales sonorenses Álvaro Obregón, Plutarco Elías Calles y Adolfo de la Huerta proclamaron el Plan de Agua Prieta, desconocieron su gobierno y lo derrocaron. Carranza murió ese año en Tlaxcalantongo. Con ello llegó al poder el grupo sonorense, que de nuevo limitó la competencia política: el poder se disputaba entre unos pocos jefes revolucionarios y, hacia 1929, se organizó en un partido oficial.",
+              "Para la historia de la educación, el contraste es revelador. Durante el Porfiriato se multiplicaron escuelas y se organizaron congresos de instrucción, pero la enseñanza superior permaneció concentrada en las élites urbanas, mientras la mayoría de la población seguía sin saber leer. Tras la Revolución, en cambio, la educación se convirtió en bandera del nuevo Estado. Conviene familiarizarse con tres términos: la «pax porfiriana», la paz impuesta por la fuerza y el control político; el «caudillismo», el predominio de jefes militares carismáticos; y el «cacicazgo», el dominio político de personajes locales."] },
+        { t: "La situación de Jalisco y la educación superior",
+          p: ["Con la universidad cerrada, la educación superior en Jalisco se sostuvo con institutos y escuelas profesionales, como el Instituto de Ciencias y las escuelas de Medicina, Jurisprudencia, Ingeniería y Farmacia. Cada una funcionaba por separado, con recursos y planes de estudio propios, y dependía en gran medida de los cambios del gobierno estatal.",
+              "Jalisco era un estado con una tradición católica muy arraigada y, al mismo tiempo, con una fuerte corriente liberal. Los conflictos entre la Iglesia y el Estado se vivieron aquí con particular intensidad. Durante la Revolución, las escuelas sufrieron interrupciones, falta de recursos y cambios constantes de autoridades.",
+              "En la década de 1920 se sumó la Guerra Cristera (1926-1929), un conflicto entre el gobierno federal y miles de católicos por las leyes que limitaban el culto, que tuvo gran fuerza en Jalisco y en el occidente del país.",
+              "En ese ambiente, muchos sectores de Guadalajara consideraban necesario contar con una universidad que reuniera las escuelas dispersas, diera unidad a la enseñanza superior y le diera un proyecto propio. Esa idea se concretó en 1925.",
+              "Conviene precisar que la ausencia de una universidad no significó la ausencia de vida intelectual. Guadalajara formó a lo largo del siglo XIX a abogados, médicos, ingenieros y literatos que llegaron a ser gobernadores, legisladores y figuras culturales de relieve nacional. La dispersión institucional tuvo, no obstante, un costo: cada escuela actuaba por su cuenta, sin coordinación, sin un presupuesto común y sin un proyecto académico de conjunto, lo cual debilitaba la investigación y la difusión de la cultura."] },
+        { t: "Educación de la Universidad de Guadalajara",
+          p: ["La Universidad de Guadalajara fue refundada el 12 de octubre de 1925 por el gobernador José Guadalupe Zuno, con Enrique Díaz de León como primer rector de esta nueva etapa. Reunió escuelas ya existentes, como Jurisprudencia, Medicina, Ingeniería y Farmacia, junto con la preparatoria y otras, bajo una sola institución.",
+              "Su desarrollo no fue lineal. En los años treinta, el debate nacional sobre la educación socialista y los conflictos entre autoridades y universitarios la llevaron a una etapa de cierre. Reabrió en 1944 con una nueva ley orgánica y, desde entonces, se consolidó como universidad pública, con autonomía para gobernarse, elegir a sus autoridades y definir sus planes de estudio.",
+              "Durante la segunda mitad del siglo XX creció de manera notable: aumentó la matrícula, se abrieron nuevas carreras y se impulsó la investigación. Con el crecimiento de la población y la demanda de estudios, la universidad se convirtió en una de las instituciones más importantes del occidente de México, y planteó la necesidad de una reorganización profunda.",
+              "Su lema, «Piensa y trabaja», sintetiza la idea de una universidad que no se limita a la contemplación académica, sino que busca vincular el conocimiento con el trabajo y con las necesidades de la sociedad. Desde su refundación se concibió como una institución laica y pública, abierta a los jóvenes de distintos orígenes sociales, rasgo que la distingue de la universidad de la época colonial, reservada a una minoría."] },
+        { t: "México posrevolucionario",
+          p: ["Después de la lucha armada, México buscó reconstruir sus instituciones. La Constitución de 1917 estableció derechos sociales, como la educación laica y gratuita del artículo 3.º, el reparto de tierras del artículo 27 y los derechos de los trabajadores del artículo 123.",
+              "En 1921 se creó la Secretaría de Educación Pública bajo la dirección de José Vasconcelos, quien impulsó escuelas rurales, bibliotecas, misiones culturales y el muralismo. Con Calles (1924-1928) se reorganizó el Estado y se enfrentó el conflicto con la Iglesia, que derivó en la Guerra Cristera. En 1929 se fundó el Partido Nacional Revolucionario, antecedente del partido que dominaría la política durante décadas.",
+              "En ese mismo año, la Universidad Nacional obtuvo su autonomía. Con Lázaro Cárdenas (1934-1940) se aplicó la educación socialista, se aceleró el reparto agrario, se expropió el petróleo en 1938 y se fundó el Instituto Politécnico Nacional en 1936.",
+              "Más adelante, el artículo 3.º se modificó para dejar de lado el modelo socialista y establecer una educación laica y democrática. Este periodo formó las instituciones educativas y políticas dentro de las cuales se desarrolló la Universidad de Guadalajara.",
+              "Hay que subrayar también el proyecto cultural de la época. El muralismo convirtió los muros de edificios públicos en libros abiertos para un pueblo mayoritariamente iletrado. En Guadalajara, el jalisciense José Clemente Orozco dejó murales monumentales en el Paraninfo universitario, el Palacio de Gobierno y el Hospicio Cabañas durante la segunda mitad de los años treinta, de modo que la historia de la universidad y la del arte posrevolucionario se entrelazan en un mismo espacio."] },
+        { t: "Red Universitaria",
+          p: ["Hacia finales de los años ochenta, la Universidad de Guadalajara estaba muy concentrada en la zona metropolitana de Guadalajara y tenía dificultades para atender la creciente demanda de estudios. Tras un proceso de reforma y discusión, con la rectoría de Raúl Padilla López (1989-1995), se aprobó una nueva Ley Orgánica en 1994 que reorganizó la universidad en forma de red.",
+              "La Red Universitaria sustituyó a las antiguas facultades y escuelas por centros universitarios y por sistemas con funciones propias. Los centros temáticos, ubicados en la zona metropolitana, se organizan por áreas del conocimiento, como CUCEI (ciencias exactas e ingenierías), CUCS (ciencias de la salud), CUCEA (económico-administrativas), CUAAD (arte, arquitectura y diseño), CUCSH (ciencias sociales y humanidades) y CUCBA (biológicas y agropecuarias). Los centros regionales, como CUAltos, CUCosta, CUSur, CUNorte, CULagos, CUCiénega, CUValles y CUTonalá, llevan la educación superior a distintas regiones de Jalisco.",
+              "A esto se suman el Sistema de Educación Media Superior, con las preparatorias, y la Universidad Virtual. Un órgano de gobierno central, la Rectoría General, coordina el conjunto.",
+              "El objetivo fue descentralizar los servicios, ampliar la cobertura y acercar la universidad a todo el estado. Hoy la Universidad de Guadalajara es una de las más grandes de México por número de estudiantes.",
+              "En lo organizativo, la Red adoptó un modelo departamental: en lugar de facultades, los centros se dividen en divisiones y departamentos, que agrupan a los profesores por áreas del saber y permiten compartir recursos y laboratorios. Su proyección cultural es igualmente notable: desde 1987 la universidad organiza la Feria Internacional del Libro de Guadalajara, considerada uno de los mayores encuentros editoriales del mundo en lengua española, y sostiene hospitales, museos, medios de comunicación y espacios artísticos."] }
+      ]
+    },
+    "Ingles": {
+      "title": "Inglés básico",
+      "intro": "Tabla de palabras en inglés con su traducción al español y su uso o definición, con un ejemplo en cada una.",
+      "topics": [
+        {
+          "t": "Pronombres, verbos auxiliares y demostrativos",
+          "p": [
+            "Palabras básicas para hablar de personas y cosas, afirmar, negar y preguntar."
+          ],
+          "table": {
+            "head": [
+              "Palabra",
+              "Traducción al español",
+              "Uso o definición"
+            ],
+            "rows": [
+              [
+                "I",
+                "Yo",
+                "Se usa para hablar de ti mismo. Ej: I am happy."
+              ],
+              [
+                "You",
+                "Tú / Usted / Ustedes",
+                "Se usa para hablarle a otra persona o a varias. Ej: You are my friend."
+              ],
+              [
+                "We",
+                "Nosotros / Nosotras",
+                "Se usa cuando hablas de ti y otras personas. Ej: We are students."
+              ],
+              [
+                "They",
+                "Ellos / Ellas",
+                "Se usa para hablar de varias personas o cosas. Ej: They are my friends."
+              ],
+              [
+                "He",
+                "Él",
+                "Se usa para hablar de un hombre o un chico. Ej: He is my brother."
+              ],
+              [
+                "She",
+                "Ella",
+                "Se usa para hablar de una mujer o una chica. Ej: She is my sister."
+              ],
+              [
+                "It",
+                "Eso / Ello",
+                "Se usa para hablar de un animal, objeto o cosa, no de personas. Ej: It is a dog."
+              ],
+              [
+                "Have",
+                "Tener / Haber",
+                "Se usa con I, You, We, They para decir que tienes algo. Ej: I have a book."
+              ],
+              [
+                "Has",
+                "Tiene / Ha",
+                "Es lo mismo que Have, pero solo con He, She, It. Ej: She has a pencil."
+              ],
+              [
+                "Don't",
+                "No / No hago",
+                "Es la forma corta de Do not. Se usa para negar con I, You, We, They. Ej: I don't like math."
+              ],
+              [
+                "Doesn't",
+                "No / No hace",
+                "Es la forma corta de Does not. Se usa para negar con He, She, It. Ej: He doesn't study."
+              ],
+              [
+                "Do",
+                "Hacer / Auxiliar",
+                "Se usa para hacer preguntas o negar con I, You, We, They. Ej: Do you like pizza?"
+              ],
+              [
+                "Does",
+                "Hace / Auxiliar",
+                "Se usa para hacer preguntas o negar con He, She, It. Ej: Does she like pizza?"
+              ],
+              [
+                "This",
+                "Este / Esta / Esto",
+                "Se usa para señalar algo que está cerca de ti. Ej: This is my phone."
+              ],
+              [
+                "That",
+                "Ese / Esa / Eso / Aquel",
+                "Se usa para señalar algo que está lejos de ti. Ej: That is my house."
+              ],
+              [
+                "These",
+                "Estos / Estas",
+                "Es el plural de This, para cosas cerca. Ej: These are my books."
+              ],
+              [
+                "Those",
+                "Esos / Esas / Aquellos",
+                "Es el plural de That, para cosas lejos. Ej: Those are my friends."
+              ],
+              [
+                "Where",
+                "Dónde",
+                "Se usa para preguntar por un lugar. Ej: Where are you?"
+              ]
+            ]
+          }
+        },
+        {
+          "t": "Nacionalidades",
+          "p": [
+            "Palabras para decir de dónde es una persona."
+          ],
+          "table": {
+            "head": [
+              "Palabra",
+              "Traducción al español",
+              "Uso o definición"
+            ],
+            "rows": [
+              [
+                "Mexican",
+                "Mexicano / Mexicana",
+                "Se usa para decir que alguien es de México. Ej: I am Mexican."
+              ],
+              [
+                "Canadian",
+                "Canadiense",
+                "Se usa para decir que alguien es de Canadá. Ej: He is Canadian."
+              ],
+              [
+                "American",
+                "Estadounidense / Americano",
+                "Se usa para decir que alguien es de Estados Unidos. Ej: She is American."
+              ],
+              [
+                "British",
+                "Británico / Británica",
+                "Se usa para decir que alguien es de Reino Unido. Ej: They are British."
+              ],
+              [
+                "Spanish",
+                "Español / Española",
+                "Se usa para decir que alguien es de España o que habla español. Ej: He is Spanish."
+              ]
+            ]
+          }
+        },
+        {
+          "t": "La familia",
+          "p": [
+            "Vocabulario para hablar de los miembros de la familia."
+          ],
+          "table": {
+            "head": [
+              "Palabra",
+              "Traducción al español",
+              "Uso o definición"
+            ],
+            "rows": [
+              [
+                "Grandparents",
+                "Abuelos",
+                "Se usa para hablar de los papás de tus papás. Ej: My grandparents are nice."
+              ],
+              [
+                "Parents",
+                "Padres",
+                "Se usa para hablar de tu mamá y tu papá juntos. Ej: My parents work."
+              ],
+              [
+                "Siblings",
+                "Hermanos",
+                "Se usa para hablar de tus hermanos y hermanas juntos. Ej: I have two siblings."
+              ],
+              [
+                "Niblings",
+                "Sobrinos",
+                "Se usa para hablar de tus sobrinos y sobrinas juntos. Ej: My niblings are kids."
+              ],
+              [
+                "Spouses",
+                "Cónyuges / Esposos",
+                "Se usa para hablar de los esposos o esposas. Ej: The spouses are happy."
+              ],
+              [
+                "Couple",
+                "Pareja",
+                "Se usa para hablar de dos personas que están juntas. Ej: They are a couple."
+              ]
+            ]
+          }
+        },
+        {
+          "t": "Partes del cuerpo",
+          "p": [
+            "Vocabulario de las partes del cuerpo y cómo se usan en una oración."
+          ],
+          "table": {
+            "head": [
+              "Palabra",
+              "Traducción al español",
+              "Uso o definición"
+            ],
+            "rows": [
+              [
+                "Head",
+                "Cabeza",
+                "Parte del cuerpo donde están los ojos y el cerebro. Ej: My head hurts."
+              ],
+              [
+                "Torso",
+                "Torso / Tronco",
+                "Parte del cuerpo entre el cuello y la cintura. Ej: My torso is strong."
+              ],
+              [
+                "Legs",
+                "Piernas",
+                "Se usa para las dos extremidades con las que caminas. Ej: My legs are tired."
+              ],
+              [
+                "Shoulders",
+                "Hombros",
+                "Parte del cuerpo donde se une el brazo con el tronco. Ej: My shoulders hurt."
+              ],
+              [
+                "Waist",
+                "Cintura",
+                "Parte del cuerpo entre las costillas y la cadera. Ej: My waist is small."
+              ],
+              [
+                "Elbow",
+                "Codo",
+                "Parte del cuerpo que dobla tu brazo. Ej: I hit my elbow."
+              ],
+              [
+                "Knees",
+                "Rodillas",
+                "Parte del cuerpo que dobla tu pierna. Tu maestra lo puso como Khees, pero se escribe Knees. Ej: My knees hurt."
+              ],
+              [
+                "Calf",
+                "Pantorrilla",
+                "Parte de atrás de la pierna, abajo de la rodilla. Ej: My calf hurts after running."
+              ],
+              [
+                "Ankle",
+                "Tobillo",
+                "Parte que une el pie con la pierna. Ej: I hurt my ankle."
+              ],
+              [
+                "Hands",
+                "Manos",
+                "Se usa para las dos manos. Ej: My hands are cold."
+              ],
+              [
+                "Fingers",
+                "Dedos de la mano",
+                "Se usa para los dedos de las manos. Ej: I have ten fingers."
+              ]
+            ]
+          }
+        },
+        {
+          "t": "Profesiones",
+          "p": [
+            "Nombres de oficios y profesiones."
+          ],
+          "table": {
+            "head": [
+              "Palabra",
+              "Traducción al español",
+              "Uso o definición"
+            ],
+            "rows": [
+              [
+                "Doctor",
+                "Doctor / Doctora",
+                "Persona que cura a los enfermos. Ej: My mom is a doctor."
+              ],
+              [
+                "Bus driver",
+                "Chofer de autobús",
+                "Persona que maneja el autobús. Ej: The bus driver is friendly."
+              ],
+              [
+                "Chemist",
+                "Químico / Farmacéutico",
+                "Persona que trabaja con química o en la farmacia. Ej: He is a chemist."
+              ],
+              [
+                "Baby sitter",
+                "Niñero / Niñera",
+                "Persona que cuida niños. Ej: The baby sitter is nice."
+              ],
+              [
+                "Mail man",
+                "Cartero",
+                "Persona que entrega las cartas. Ej: The mail man is here."
+              ],
+              [
+                "Sales person",
+                "Vendedor / Vendedora",
+                "Persona que vende cosas en una tienda. Ej: She is a sales person."
+              ],
+              [
+                "Electrician",
+                "Electricista",
+                "Persona que arregla la luz y cables. Ej: My dad is an electrician."
+              ]
+            ]
+          }
+        },
+        {
+          "t": "Adjetivos para describir",
+          "p": [
+            "Palabras para describir personas, cosas y estados de ánimo."
+          ],
+          "table": {
+            "head": [
+              "Palabra",
+              "Traducción al español",
+              "Uso o definición"
+            ],
+            "rows": [
+              [
+                "Slim",
+                "Delgado / Delgada",
+                "Se usa para describir a alguien flaco. Ej: She is slim."
+              ],
+              [
+                "Fat",
+                "Gordo / Gorda",
+                "Se usa para describir a alguien con mucho peso. Ej: He is fat."
+              ],
+              [
+                "Ugly",
+                "Feo / Fea",
+                "Se usa para decir que algo o alguien no se ve bonito. Ej: That dog is ugly."
+              ],
+              [
+                "Beautiful",
+                "Hermoso / Hermosa / Bonito",
+                "Se usa para decir que algo se ve muy bonito. Ej: She is beautiful."
+              ],
+              [
+                "Young",
+                "Joven",
+                "Se usa para alguien que tiene pocos años. Ej: My brother is young."
+              ],
+              [
+                "Old",
+                "Viejo / Vieja / Antiguo",
+                "Se usa para alguien mayor o algo viejo. Ej: My grandpa is old."
+              ],
+              [
+                "Happy",
+                "Feliz / Alegre",
+                "Se usa cuando te sientes bien y contento. Ej: I am happy."
+              ],
+              [
+                "Sad",
+                "Triste",
+                "Se usa cuando te sientes mal. Ej: I am sad."
+              ],
+              [
+                "Smart",
+                "Inteligente / Listo",
+                "Se usa para alguien que aprende rápido. Ej: She is smart."
+              ],
+              [
+                "Silly",
+                "Tonto / Chistoso / Bobo",
+                "Se usa para alguien que hace cosas graciosas o tontas. Ej: He is silly."
+              ],
+              [
+                "Shy",
+                "Tímido / Tímida",
+                "Se usa para alguien que le da pena hablar. Ej: I am shy."
+              ],
+              [
+                "Friendly",
+                "Amigable / Amable",
+                "Se usa para alguien que trata bien a los demás. Ej: She is friendly."
+              ]
+            ]
+          }
+        },
+        {
+          "t": "Preposiciones de lugar",
+          "p": [
+            "Palabras para decir dónde está algo."
+          ],
+          "table": {
+            "head": [
+              "Palabra",
+              "Traducción al español",
+              "Uso o definición"
+            ],
+            "rows": [
+              [
+                "On",
+                "Sobre / Encima de",
+                "Se usa cuando algo está encima de otra cosa. Ej: The book is on the table."
+              ],
+              [
+                "In",
+                "En / Dentro de",
+                "Se usa cuando algo está dentro de un lugar. Ej: The pencil is in the bag."
+              ],
+              [
+                "Under",
+                "Debajo de / Abajo de",
+                "Se usa cuando algo está debajo de otra cosa. Ej: The cat is under the chair."
+              ],
+              [
+                "In front of",
+                "Enfrente de / Delante de",
+                "Se usa cuando algo está adelante de otra cosa. Ej: He is in front of the school."
+              ],
+              [
+                "Next to",
+                "Al lado de / Junto a",
+                "Se usa cuando algo está a un lado de otra cosa. Ej: I sit next to Ana."
+              ],
+              [
+                "Behind",
+                "Detrás de / Atrás de",
+                "Se usa cuando algo está atrás de otra cosa. Ej: The dog is behind the house."
+              ]
+            ]
+          }
+        },
+        {
+          "t": "Tipos de datos en programación",
+          "p": [
+            "Palabras en inglés que se usan para guardar información en un programa."
+          ],
+          "table": {
+            "head": [
+              "Palabra",
+              "Traducción al español",
+              "Uso o definición"
+            ],
+            "rows": [
+              [
+                "Int",
+                "Número entero",
+                "Se usa para guardar números sin punto decimal. Ej: int edad = 16;"
+              ],
+              [
+                "String",
+                "Texto / Cadena de texto",
+                "Se usa para guardar palabras o frases. Ej: String nombre = \"Ana\";"
+              ],
+              [
+                "Char",
+                "Carácter",
+                "Se usa para guardar una sola letra o símbolo. Ej: char letra = 'A';"
+              ],
+              [
+                "Float",
+                "Número decimal corto",
+                "Se usa para guardar números con punto decimal, más corto. Ej: float precio = 10.5;"
+              ],
+              [
+                "Double",
+                "Número decimal largo",
+                "Se usa para guardar números con punto decimal, más preciso que Float. Ej: double pi = 3.14159;"
+              ],
+              [
+                "Bool",
+                "Booleano / Verdadero o Falso",
+                "Se usa para guardar solo dos valores: true o false. Ej: bool activo = true;"
+              ]
+            ]
+          }
+        },
+        {
+          "t": "Estructuras de control",
+          "p": [
+            "Palabras que le indican a un programa cuándo decidir o repetir algo."
+          ],
+          "table": {
+            "head": [
+              "Palabra",
+              "Traducción al español",
+              "Uso o definición"
+            ],
+            "rows": [
+              [
+                "If",
+                "Si / Si se cumple",
+                "Se usa para hacer algo solo si se cumple una condición. Ej: if (edad &gt;= 18) { eres mayor }"
+              ],
+              [
+                "Else if",
+                "Si no, si se cumple otra cosa",
+                "Se usa cuando el primer If no se cumplió y quieres probar otra condición. Ej: else if (edad == 17) { casi eres mayor }"
+              ],
+              [
+                "Switch case",
+                "Según el caso / Menú de opciones",
+                "Se usa cuando tienes muchas opciones y eliges una según el valor. Ej: switch (dia) { case 1: Lunes }"
+              ],
+              [
+                "For",
+                "Para / Repetir un número de veces",
+                "Se usa para repetir algo un número exacto de veces. Ej: for (i=0; i&lt;5; i++) { repite 5 veces }"
+              ],
+              [
+                "While",
+                "Mientras / Mientras se cumpla",
+                "Se usa para repetir algo mientras se cumpla una condición. Ej: while (tienes hambre) { come }"
+              ],
+              [
+                "Do while",
+                "Hacer mientras",
+                "Es como While, pero primero hace algo y después pregunta si repite. Ej: do { juega } while (quieres seguir)."
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    "Tecnología": {
+      title: "Tecnología de la información",
+      intro: "Informe sobre cómo se usa la tecnología de la información en la industria actual: qué herramientas emplea, en qué sectores se aplican y qué efectos tienen en el trabajo y en la sociedad.",
+      topics: [
+        { t: "Introducción",
+          p: ["La tecnología de la información (TI) reúne los equipos, programas, redes y métodos con que se crean, almacenan, procesan y transmiten datos. Hoy casi ninguna industria funciona sin ella: las fábricas, los bancos, los hospitales y los comercios dependen de sistemas que registran cada operación.",
+              "Este informe describe sus principales usos en la industria actual: automatización, análisis de datos, nube, ciberseguridad y comercio digital, así como sus efectos en el empleo y en la sociedad."] },
+        { t: "Industria 4.0: automatización, internet de las cosas y robótica",
+          p: ["Se llama Industria 4.0 a la integración de tecnologías digitales en la producción, término que surgió en Alemania en 2011. Sus piezas clave son los sensores conectados a internet (internet de las cosas), los robots y las máquinas que se comunican entre sí.",
+              "En una fábrica moderna, los sensores miden temperatura, vibración o velocidad, y envían los datos a un sistema que detecta fallas antes de que ocurran (mantenimiento predictivo). Los robots realizan tareas repetitivas o peligrosas con gran precisión, como soldar, ensamblar o mover cargas. El resultado es mayor productividad, menos desperdicio y mayor seguridad para los trabajadores."] },
+        { t: "Inteligencia artificial y análisis de datos",
+          p: ["Las empresas generan enormes cantidades de datos: ventas, rutas, consumos, preferencias. El análisis de datos (big data) permite descubrir patrones y tomar decisiones con mayor fundamento. La inteligencia artificial (IA) va un paso más allá: son programas que aprenden de los datos para reconocer imágenes, predecir la demanda, recomendar productos o atender clientes mediante asistentes virtuales.",
+              "Su uso exige cuidado: los sistemas pueden reproducir sesgos presentes en los datos de los que aprenden y requieren supervisión humana, transparencia y protección de la información personal."] },
+        { t: "Computación en la nube y ciberseguridad",
+          p: ["La nube consiste en usar servidores remotos, a través de internet, para almacenar datos y ejecutar programas, en lugar de depender de equipos propios. Permite crecer o reducir la capacidad según la necesidad, trabajar a distancia y respaldar la información.",
+              "Mientras más se digitaliza la industria, más importante es la ciberseguridad. Entre las amenazas más comunes están el phishing, el robo de datos y el ransomware, que secuestra archivos para exigir un pago. Para protegerse se usan contraseñas robustas, verificación en dos pasos, copias de seguridad, actualizaciones y capacitación del personal."] },
+        { t: "Comercio electrónico y finanzas digitales",
+          p: ["Las tiendas en línea, los pagos con tarjeta o código QR, las transferencias electrónicas y las aplicaciones bancarias cambiaron la forma de comprar y de pagar. Las empresas de tecnología financiera (fintech) ofrecen servicios como billeteras digitales, préstamos o inversiones desde el celular.",
+              "Para las empresas pequeñas, estas herramientas abren la posibilidad de vender a todo el país sin una tienda física; para los consumidores, comparar precios y recibir productos a domicilio. A cambio, se debe vigilar la seguridad de los pagos y la veracidad de las tiendas."] },
+        { t: "Aplicaciones por sector",
+          p: ["En la salud, los expedientes electrónicos, la telemedicina y las imágenes médicas analizadas con IA agilizan los diagnósticos. En la educación, las plataformas virtuales permiten estudiar a distancia. En la agricultura, los drones y sensores miden la humedad del suelo y optimizan el riego. En la logística, el rastreo por GPS y los sistemas de inventario permiten saber dónde está cada paquete. En la manufactura, el diseño asistido por computadora y la impresión 3D permiten crear prototipos en poco tiempo."] },
+        { t: "Impacto laboral y social",
+          p: ["La tecnología elimina o transforma algunas tareas, pero también crea nuevos empleos, como analistas de datos, especialistas en ciberseguridad, desarrolladores o administradores de nube. Por ello, la capacitación continua es indispensable.",
+              "En lo social, existe una brecha digital: no todas las personas tienen el mismo acceso a internet, equipos y formación. Cerrarla es un reto para las escuelas, las empresas y los gobiernos."] },
+        { t: "Conclusiones",
+          p: ["La tecnología de la información es hoy la base de la industria: automatiza procesos, aprovecha los datos, conecta mercados y facilita el trabajo a distancia. Sus beneficios dependen de usarla con responsabilidad: proteger la información, capacitar a las personas y garantizar un acceso justo para todos."] }
+      ]
+    },
+    "Sexualidad": {
+      title: "Sexualidad y perspectiva de género",
+      intro: "La perspectiva de género es una manera de mirar la realidad para detectar desigualdades entre mujeres, hombres y personas de otras identidades, y para construir relaciones basadas en el respeto, la igualdad y la libertad.",
+      topics: [
+        { t: "Sexo, género y diversidad",
+          p: ["Es importante distinguir cuatro conceptos. El sexo se refiere a las características biológicas con las que se nace. El género es el conjunto de ideas, roles y expectativas que cada sociedad asigna a lo que considera femenino o masculino; es una construcción cultural, por lo que cambia con el tiempo y entre culturas.",
+              "La identidad de género es cómo se identifica cada persona, y puede coincidir o no con el sexo asignado al nacer. La orientación sexual es la atracción afectiva y sexual hacia otras personas. Cada concepto es distinto de los demás. Las personas de la diversidad sexual y de género merecen el mismo respeto y los mismos derechos que cualquier otra."] },
+        { t: "Estereotipos y roles de género",
+          p: ["Un estereotipo es una idea simplificada y generalizada sobre cómo son o deben ser las personas. Decir que «las niñas son delicadas» o que «los hombres no lloran» son ejemplos. Los roles de género son las tareas y conductas que se esperan de cada género, como que las mujeres cuiden la casa y los hombres sean los proveedores.",
+              "Estas ideas limitan a todas las personas: restringen las carreras que se atreven a elegir, la forma en que expresan sus emociones y la manera de repartir el trabajo del hogar. Cuestionarlos permite que cada quien desarrolle sus talentos sin etiquetas."] },
+        { t: "Igualdad, equidad y lenguaje incluyente",
+          p: ["La igualdad de género significa que mujeres y hombres tienen los mismos derechos, responsabilidades y oportunidades. La equidad reconoce que, para llegar a esa igualdad, a veces hay que dar un trato distinto a quienes parten de condiciones desiguales; por ejemplo, becas para mujeres en carreras donde hay muy poca presencia femenina.",
+              "El lenguaje también construye realidad. El lenguaje incluyente busca que nadie quede invisible: se pueden usar palabras neutras, como «el estudiantado» en lugar de «los estudiantes», o «las personas» en vez de «los hombres»."] },
+        { t: "Mujeres en la ciencia y la tecnología",
+          p: ["Durante siglos, las mujeres tuvieron limitado el acceso a la educación, y aun así hicieron aportes decisivos. Ada Lovelace escribió en 1843 lo que se considera el primer algoritmo para una máquina de cálculo. Marie Curie fue la primera persona en ganar dos premios Nobel, en física (1903) y en química (1911). Katherine Johnson calculó trayectorias para la NASA. Grace Hopper desarrolló los primeros compiladores, base de los lenguajes de programación actuales. Margaret Hamilton dirigió el software de vuelo del programa Apolo.",
+              "En México, la astrónoma Julieta Fierro ha sido una gran divulgadora de la ciencia. Hoy las mujeres siguen siendo minoría en las ingenierías y en la computación, por lo que fomentar su participación es una tarea pendiente."] },
+        { t: "Violencia de género y entornos digitales",
+          p: ["La violencia de género es cualquier acción que daña a una persona por su género. Puede ser física, psicológica, económica o sexual, y también ocurrir en internet: ciberacoso, difusión de imágenes íntimas sin consentimiento, suplantación de identidad o amenazas.",
+              "Para prevenirla: no compartir imágenes o datos de otras personas sin su permiso, configurar la privacidad de las cuentas, desconfiar de quien presiona para recibir fotos o encuentros, guardar capturas como evidencia, bloquear y reportar. Si ocurre, es importante pedir ayuda a una persona adulta de confianza, a la escuela o a las autoridades. Quien sufre violencia nunca es culpable."] },
+        { t: "Salud sexual, consentimiento y respeto",
+          p: ["La sexualidad es parte de la vida de todas las personas y abarca el cuerpo, los afectos, la identidad y las relaciones. Vivirla de manera saludable implica informarse con fuentes confiables y conocer el propio cuerpo.",
+              "El consentimiento es la base de cualquier relación: debe ser libre, informado, específico y puede retirarse en cualquier momento. Nadie debe presionar, chantajear o manipular. También forman parte de la salud sexual la prevención de infecciones de transmisión sexual y de embarazos no planeados, para lo que se recomienda acudir a servicios de salud y a profesionales."] },
+        { t: "Marco de derechos",
+          p: ["Existen normas que protegen la igualdad. A nivel internacional, la Convención sobre la Eliminación de Todas las Formas de Discriminación contra la Mujer (CEDAW), adoptada por la ONU en 1979. En México, el artículo 4.º de la Constitución establece la igualdad entre la mujer y el hombre, y desde 1953 las mujeres votan en elecciones federales. La Ley General de Acceso de las Mujeres a una Vida Libre de Violencia (2007) define tipos y ámbitos de violencia, y las reformas conocidas como Ley Olimpia reconocen y sancionan la violencia digital."] },
+        { t: "Cómo se integra la perspectiva de género en esta página",
+          p: ["Este proyecto aplica la perspectiva de género de tres maneras: usa lenguaje incluyente siempre que es posible, destaca a mujeres científicas y tecnólogas en las materias (como Marie Curie en Física y las pioneras de la computación en este apartado) y representa la diversidad, por ejemplo, con la bandera del arcoíris en la tarjeta de esta materia.",
+              "También se procura que los ejemplos no refuercen estereotipos: cualquier persona puede dedicarse a la ciencia, a la tecnología o a los cuidados."] }
+      ]
+    },
+    "Lectoescritura": {
+      title: "Habilidad lectoescritura",
+      intro: "Un texto publicitario e informativo sobre las reglas para buscar información, organizado con una estructura textual clara: inicio, desarrollo y cierre.",
+      topics: [
+        { t: "Anuncio: busca bien, encuentra mejor",
+          p: ["¿Te ha pasado que escribes una duda en el buscador y te aparecen miles de resultados, pero ninguno te sirve? Con unas pocas reglas, puedes dejar de perder tiempo y encontrar justo lo que necesitas, con información confiable. Es gratis, está al alcance de tu mano y te servirá en cada tarea escolar.",
+              "Busca bien y encuentra mejor: ahorra tiempo, evita errores y cuida tu aprendizaje. ¡Empieza hoy con las reglas de este texto!"],
+          f: ["Eslogan: «Busca bien, encuentra mejor»", "Beneficio: más rapidez, información confiable y mejores trabajos", "Llamado a la acción: aplica las ocho reglas en tu próxima búsqueda"] },
+        { t: "Las reglas para la búsqueda de información",
+          p: ["Buscar información es un proceso ordenado. Estas son las reglas básicas que conviene seguir:"],
+          f: ["1. Define qué necesitas: escribe tu pregunta o tema antes de empezar.", "2. Elige palabras clave: usa los términos más importantes, no frases largas.", "3. Usa operadores: comillas para frases exactas y el signo menos para excluir palabras.", "4. Consulta fuentes variadas: libros, artículos, sitios oficiales y bases académicas.", "5. Evalúa la fuente: verifica autor, fecha, propósito y si es confiable.", "6. Contrasta datos: confirma la información en al menos dos fuentes.", "7. Anota y cita: registra de dónde tomaste cada dato.", "8. Redacta con tus palabras: evita copiar y pegar; el plagio es deshonestidad académica."],
+          code: "Ejemplo de búsqueda precisa:\n\"leyes de Newton\" ejemplos -video\n(frase exacta + excluir videos)" },
+        { t: "Cómo evaluar y citar las fuentes",
+          p: ["No toda la información que está en internet es verdadera. Para revisar una fuente conviene hacerse cuatro preguntas: ¿quién la escribe y qué conocimientos tiene?, ¿cuándo se publicó y sigue vigente?, ¿para qué se publicó: informar, vender o convencer?, y ¿otras fuentes confiables dicen lo mismo? Los sitios de universidades, organismos de gobierno y revistas científicas suelen ser más confiables que los foros o las publicaciones anónimas.",
+              "Al citar, se anotan los datos mínimos para que otra persona encuentre la fuente: autor, título, año y dirección o editorial. Citar da crédito a quien creó la información y respalda lo que se afirma."] },
+        { t: "La estructura textual de este texto",
+          p: ["Todo texto bien construido tiene tres partes. La introducción presenta el tema y capta la atención del lector: aquí fue el anuncio, que plantea un problema común. El desarrollo expone las ideas principales y los datos: aquí, las ocho reglas y la evaluación de fuentes. La conclusión cierra con una síntesis y una invitación a actuar.",
+              "Además, los textos se organizan con distintas estructuras internas: descripción (cómo es algo), secuencia (pasos ordenados, como las reglas), causa y efecto, comparación y problema y solución (primero se plantea la dificultad de encontrar buena información y luego las reglas para resolverla). Este texto es a la vez informativo, porque explica un proceso, y publicitario, porque busca convencer de aplicarlo.",
+              "Para cerrar: antes de buscar, piensa qué necesitas; mientras buscas, elige bien tus fuentes; y al terminar, cita y escribe con tus palabras. Así, buscar bien será la forma más rápida de encontrar mejor."] }
+      ]
+    }
+  };
+
+  const $ = id => document.getElementById(id);
+  const menu = $('menu'), doc = $('doc'), splash = $('splash'), app = $('app');
+  const info = $('info'), dropdown = $('dropdown'), dots = $('dots'), more = $('more');
+
+  const replay = el => { el.classList.remove('anim'); void el.offsetWidth; el.classList.add('anim'); };
+
+  function view(v) {
+    menu.classList.toggle('hidden', v !== 'menu');
+    doc.hidden = v !== 'doc';
+    replay(v === 'menu' ? menu : doc);
+    window.scrollTo({ top: 0 });
+  }
+
+  const esc = x => x.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+  function renderTopic(tp) {
+    let h = '<section class="topic-sec"><h3>' + tp.t + '</h3>' + (tp.p || []).map(x => '<p>' + x + '</p>').join('');
+    if (tp.table) {
+      h += '<div class="tbl"><table><thead><tr>' + tp.table.head.map(x => '<th>' + x + '</th>').join('') +
+           '</tr></thead><tbody>' + tp.table.rows.map(r => '<tr>' + r.map(c => '<td>' + c + '</td>').join('') + '</tr>').join('') +
+           '</tbody></table></div>';
+    }
+    if (tp.f) h += '<div class="formulas">' + tp.f.map(x => '<div>' + x + '</div>').join('') + '</div>';
+    if (tp.code) h += '<pre><code>' + esc(tp.code) + '</code></pre>';
+    if (tp.acc) h += tp.acc.map(a => '<details class="acc"><summary>' + a[0] + '</summary><div>' + a[1] + '</div></details>').join('');
+    if (tp.check) {
+      h += '<div class="chk-box"><strong>' + tp.check.title + '</strong>' +
+           tp.check.items.map(i => '<label><input type="checkbox" class="chk"> <span>' + i + '</span></label>').join('') +
+           '<p class="chk-res" aria-live="polite"></p></div>';
+    }
+    if (tp.links) h += '<div class="open-links">' + tp.links.map(n => '<button type="button" data-open="' + n + '">' + n + '</button>').join('') + '</div>';
+    return h + '</section>';
+  }
+
+  function openSubject(name) {
+    const d = DATA[name];
+    $('docTitle').textContent = d.title;
+    $('docIntro').textContent = d.intro;
+    $('docBody').innerHTML = d.topics.map(renderTopic).join('');
+    view('doc');
+  }
+
+  $('docBody').addEventListener('change', e => {
+    if (!e.target.classList.contains('chk')) return;
+    const box = e.target.closest('.chk-box');
+    const all = box.querySelectorAll('.chk');
+    const n = [...all].filter(x => x.checked).length;
+    const ratio = n / all.length;
+    box.querySelector('.chk-res').textContent = n + ' de ' + all.length + ': ' +
+      (ratio < .4 ? 'hay varios puntos por atender; empieza por uno o dos.' :
+       ratio < .8 ? 'vas bien; refuerza los que faltan.' : 'excelente, vas muy bien.');
+  });
+  $('docBody').addEventListener('click', e => {
+    const b = e.target.closest('[data-open]');
+    if (b && DATA[b.dataset.open]) openSubject(b.dataset.open);
+  });
+
+  document.querySelectorAll('.subject').forEach(btn => {
+    btn.addEventListener('click', () => {
+      openSubject(btn.dataset.name);
+    });
+  });
+
+  $('change').addEventListener('click', () => view('menu'));
+  $('change2').addEventListener('click', () => view('menu'));
+  $('toTop').addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+  $('enter').addEventListener('click', () => {
+    app.hidden = false;
+    replay(app);
+    splash.classList.add('out');
+    setTimeout(() => { splash.hidden = true; splash.classList.remove('out'); }, 650);
+    window.scrollTo({ top: 0 });
+  });
+  $('members').addEventListener('click', () => {
+    const open = $('memberList').classList.toggle('open');
+    $('members').setAttribute('aria-expanded', String(open));
+  });
+  const src = $('sources');
+  function openSources() {
+    src.hidden = false;
+    src.scrollTop = 0;
+    void src.offsetWidth;
+    src.classList.add('show');
+    $('srcBack').focus();
+  }
+  function closeSources() {
+    src.classList.remove('show');
+    setTimeout(() => { src.hidden = true; $('sourcesBtn').focus(); }, 500);
+  }
+  $('sourcesBtn').addEventListener('click', openSources);
+  $('srcBack').addEventListener('click', closeSources);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !src.hidden) closeSources(); });
+  $('home').addEventListener('click', () => {
+    view('menu');
+    splash.classList.add('out');
+    splash.hidden = false;
+    void splash.offsetWidth;
+    splash.classList.remove('out');
+    setTimeout(() => { app.hidden = true; }, 650);
+  });
+
+  more.addEventListener('click', e => {
+    e.stopPropagation();
+    info.hidden = !info.hidden;
+    more.setAttribute('aria-expanded', String(!info.hidden));
+  });
+  dots.addEventListener('click', e => {
+    e.stopPropagation();
+    dropdown.hidden = !dropdown.hidden;
+    dots.setAttribute('aria-expanded', String(!dropdown.hidden));
+  });
+  document.addEventListener('click', () => {
+    dropdown.hidden = true;
+    dots.setAttribute('aria-expanded', 'false');
+  });
+</script>
+</body>
+</html>
